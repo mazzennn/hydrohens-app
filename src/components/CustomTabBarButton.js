@@ -51,7 +51,7 @@ const CustomTabBarButton = props => {
           styles.inactiveBtn,
           {
             borderTopLeftRadius: route === 'home' ? 10 : 0,
-            borderTopRightRadius: route === 'settings' ? 10 : 0,
+           
           },
         ]}>
         <Text>{children}</Text>

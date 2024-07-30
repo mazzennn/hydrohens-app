@@ -21,7 +21,7 @@ const Home = () => {
 
   const sensor = [
     {
-      name: 'TDS',
+      name: 'Total Dissolved Solids',
       image: require('../../assets/image/air1.jpg')
     },
     {
@@ -47,25 +47,25 @@ const Home = () => {
       <ImageBackground source={require('../../assets/image/backgrou.jpg')}
         style={{ height: deviceHeight, width: deviceWidth, }} imageStyle={{ opacity: 0.6, backgroundColor: "black" }}
       />
-      <View style={{ position: 'absolute', paddingVertical: 20, paddingHorizontal: 100 }}>
+      <View style={{ position: 'absolute', paddingVertical: 20, paddingHorizontal: 10 }}>
         {
           data ? <View style={{ flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: deviceHeight - 400 }}>
-            <Text style={{ color: 'white', fontSize: 40 }}>Semarang</Text>
-            <Text style={{ color: 'white', fontSize: 50 }}>{(data['main']['temp'] - 273).toFixed(2)}&deg; C</Text>
+            <Text style={{ color: 'white', fontSize: 30 }}>Semarang</Text>
+            <Text style={{ color: 'white', fontSize: 45, marginTop:10, marginBottom: 10 }}>{(data['main']['temp'] - 273).toFixed(2)}&deg; C</Text>
             <Text style={{ fontSize: 30, color: 'white' }}>{data['weather'][0]['main']}</Text>
             <Text></Text>
           </View> : null
         }
-        <Text style={{color: 'white', fontSize: 25, paddingHorizontal: 10, marginTop: 220, marginBottom: 20}}>
-          Hasil Pengujian
-        </Text>
-        <FlatList 
-          horizontal
-          data={sensor} 
-          renderItem={(item) => (
-            <Cards name={item.name} image={item.image} />
-          )} 
-        />
+          <Text style={{color: 'white', fontSize: 23, paddingHorizontal:10, marginTop:30,marginBottom: 20}}>
+            Hasil Pengujian
+          </Text>
+          <FlatList 
+            horizontal
+            data={sensor} 
+            renderItem={({item}) => (
+              <Cards name={item.name} image={item.image} />
+            )} 
+          />
       </View>
     </View>
   );
