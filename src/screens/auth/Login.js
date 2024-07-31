@@ -4,7 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { auth } from '../../../config';
-import AsyncStorage from '@react-native-async-storage/async-storage'; // Pastikan AsyncStorage diimpor
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const Login = () => {
   const navigation = useNavigation();
