@@ -28,10 +28,10 @@ function BottomTabNavigator() {
 
           if (route.name === ROUTES.HOME_TAB) {
             iconName = focused ? 'ios-home-sharp' : 'ios-home-outline';
-          } else if (route.name === ROUTES.Profile_NAVIGATOR) {
+          } else if (route.name === ROUTES.PROFILE_NAVIGATOR) {
             iconName = focused ? 'settings' : 'settings-outline';
           } else if (route.name === ROUTES.Activity) {
-            iconName = focused ? 'person' : 'person=circle-outline';
+            iconName = focused ? 'person' : 'person-circle-outline';
           } else if (route.name === ROUTES.NOTIFICATIONS) {
             iconName = focused
               ? 'md-notifications-sharp'
@@ -45,21 +45,21 @@ function BottomTabNavigator() {
         name={ROUTES.HOME_TAB}
         component={Home}
         options={{
-          tabBarButton: props => <CustomTabBarButton route="home" {...props} />,
+          tabBarButton: props => <CustomTabBarButton route={{name: 'home'}} {...props} />,
         }}
       />
       <Tab.Screen
         name={ROUTES.WALLET}
         component={Wallet}
         options={{
-          tabBarButton: props => <CustomTabBarButton {...props} />,
+          tabBarButton: props => <CustomTabBarButton route={{name: 'wallet'}} {...props} />,
         }}
       />
       <Tab.Screen
         name={ROUTES.NOTIFICATIONS}
         component={Notifications}
         options={{
-          tabBarButton: props => <CustomTabBarButton {...props} />,
+          tabBarButton: props => <CustomTabBarButton route={{name: 'notifications'}} {...props} />,
         }}
       />
       <Tab.Screen
@@ -70,7 +70,7 @@ function BottomTabNavigator() {
           title: 'Profile',
           headerShown: true,
           tabBarButton: props => (
-            <CustomTabBarButton route="profile" {...props} />
+            <CustomTabBarButton route={{name: 'profile'}} {...props} />
           ),
           headerRight: () => {
             return (

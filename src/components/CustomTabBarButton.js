@@ -3,6 +3,7 @@ import {StyleSheet, Text, View, TouchableOpacity} from 'react-native';
 import {COLORS} from '../constants';
 import Svg, {Path} from 'react-native-svg';
 
+
 const CustomTabBarButton = props => {
   const {route, children, accessibilityState, onPress} = props;
 

@@ -1,27 +1,27 @@
 import React from 'react';
-import {createStackNavigator} from '@react-navigation/stack';
-import {Login, Register} from '../screens';
-import {COLORS, ROUTES} from '../constants';
+import { createStackNavigator } from '@react-navigation/stack';
+import { Login, Register } from '../screens';
+import { ROUTES } from '../constants';
 import BottomTabNavigator from './BottomTabNavigator';
+import Authentication from '../screens/auth/Authentication';
 
 const Stack = createStackNavigator();
-// Navigator, Screen, Group
+
+function AuthenticationStack() {
+  return (
+    <Stack.Navigator initialRouteName={ROUTES.LOGIN} screenOptions={{ headerShown: false }}>
+      <Stack.Screen name={ROUTES.LOGIN} component={Login} />
+      <Stack.Screen name={ROUTES.REGISTER} component={Register} options={{headerShown: true}}/>
+    </Stack.Navigator>
+  );
+}
 
 function AuthNavigator() {
-  console.log(Stack);
   return (
-    <Stack.Navigator screenOptions={{}} initialRouteName={ROUTES.LOGIN}>
-      <Stack.Screen
-        name={ROUTES.LOGIN}
-        component={Login}
-        options={{headerShown: false}}
-      />
-      <Stack.Screen name={ROUTES.REGISTER} component={Register} />
-      <Stack.Screen
-        name={ROUTES.HOME} // Ensure this is correctly defined
-        component={BottomTabNavigator} // Ensure this is correctly imported
-        options={{headerShown: false}}
-      />
+    <Stack.Navigator initialRouteName="Authentication" screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Authentication" component={Authentication} />
+      <Stack.Screen name={ROUTES.HOME} component={BottomTabNavigator} />
+      <Stack.Screen name="AuthenticationStack" component={AuthenticationStack} />
     </Stack.Navigator>
   );
 }

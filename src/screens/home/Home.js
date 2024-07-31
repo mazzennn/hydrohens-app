@@ -7,7 +7,7 @@ import {
 } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { deviceHeight, deviceWidth } from './Dimensions';
-import Cards from './Cards';
+
 
 const Home = () => {
   const [data, setData] = useState();
@@ -57,7 +57,7 @@ const Home = () => {
           </View> : null
         }
         
-        <View style={{height: 350, marginTop: 60, backgroundColor: '#f6f4e4', width: 350 }}>
+        <View style={{height: 350, marginTop: 60, backgroundColor: '#f6f4e4', width: 350, borderRadius: 15 }}>
           <View style={{justifyContent: 'space-around', flexDirection: 'row'}}>
             <View style={{width:150, height: 150, backgroundColor:'#25283d', marginBottom: 15, marginTop: 10}}>
               <Text style={{fontSize: 20, color: 'white', textAlign: 'center', marginTop: 10}}>Tingkat pH</Text>
