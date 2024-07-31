@@ -4,7 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { auth } from '../../../config';
-import AsyncStorage from '@react-native-async-storage/async-storage'; // Pastikan AsyncStorage diimpor
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const Login = () => {
   const navigation = useNavigation();
@@ -15,8 +15,10 @@ const Login = () => {
   const handleLogin = () => {
     auth.signInWithEmailAndPassword(email, password)
       .then(async (userCredential) => {
-        await AsyncStorage.setItem('user', JSON.stringify(userCredential.user));
-        navigation.replace(ROUTES.HOME); // Ganti navigate dengan replace
+        const user = userCredential.user;
+        await AsyncStorage.setItem('userUid', user.uid);
+        console.log('UID saved:', user.uid); // Log UID
+        navigation.replace(ROUTES.HOME);
       })
       .catch(error => {
         setError(error.message);
