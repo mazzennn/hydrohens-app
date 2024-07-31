@@ -1,14 +1,16 @@
 import {
   View,
   Text,
-  SafeAreaView,
-  FlatList,
   ImageBackground,
   ActivityIndicator,
   StyleSheet
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { deviceHeight, deviceWidth } from './Dimensions';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { db } from '../../../config';
+import { ref, onValue } from 'firebase/database';
+import FetchData from './FetchData';
 
 
 const Home = () => {
@@ -93,17 +95,18 @@ const Home = () => {
             <Text></Text>
           </View> : null
         }
-        
         <View style={{height: 350, marginTop: 60, backgroundColor: '#f6f4e4', width: 350 }}>
           <View style={{justifyContent: 'space-around', flexDirection: 'row'}}>
             <View style={{width:150, height: 150, backgroundColor:'#25283d', marginBottom: 15, marginTop: 10}}>
               <Text style={{fontSize: 20, color: 'white', textAlign: 'center', marginTop: 10}}>Tingkat pH</Text>
-              <Text style={{fontSize: 40, color: 'white', textAlign: 'center', marginTop: 20}}> 30% </Text>
+              <Text style={{ fontSize: 40, color: 'white', textAlign: 'center', marginTop: 20 }}>
+                {latestData ? `${latestData.ph}` : '-'}
+              </Text>
             </View>
             <View style={{ width: 150, height: 150, backgroundColor: '#25283d', marginBottom: 15, marginTop: 10 }}>
               <Text style={{ fontSize: 20, color: 'white', textAlign: 'center', marginTop: 10 }}>Total Dissolved Solids</Text>
               <Text style={{ fontSize: 40, color: 'white', textAlign: 'center', marginTop: 20 }}>
-                {latestData ? `${latestData.tds}` : 'Loading...'}
+                {latestData ? `${latestData.tds}` : '-'}
               </Text>
             </View>
           </View>
