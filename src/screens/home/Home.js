@@ -75,7 +75,7 @@ const Home = () => {
         imageStyle={{ opacity: 0.6, backgroundColor: 'black' }}
       />
       <View style={{ position: 'absolute', paddingVertical: 20, paddingHorizontal: 15 }}>
-        {data ? (
+        {data ?
           <View
             style={{
               flexDirection: 'column',
