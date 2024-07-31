@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -8,23 +8,35 @@ import {
   View,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {COLORS, ROUTES} from '../../constants';
-import {register} from '../../store/actions/authAction';
-import {useDispatch, useSelector} from 'react-redux';
-import {useNavigation} from '@react-navigation/native';
+import { COLORS, ROUTES } from '../../constants';
+import { useNavigation } from '@react-navigation/native';
+import { auth } from '../../../config';
 
 const Register = () => {
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
 
-  const dispatch = useDispatch();
-  const auth = useSelector(state => state.auth);
   const navigation = useNavigation();
 
   const handleRegister = () => {
-    dispatch(register(name, email, password));
-    navigation.navigate(ROUTES.LOGIN);
+    auth.createUserWithEmailAndPassword(email, password)
+      .then(userCredential => {
+        // Signed up successfully
+        const user = userCredential.user;
+        console.log('User created: ', user);
+        // Update user profile with display name
+        user.updateProfile({
+          displayName: name
+        }).then(() => {
+          navigation.navigate(ROUTES.LOGIN);
+        });
+      })
+      .catch(error => {
+        // Handle errors here
+        setError(error.message);
+      });
   };
 
   return (
@@ -54,13 +66,14 @@ const Register = () => {
           />
         </View>
 
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+
         <View style={styles.loginBtnWrapper}>
           <LinearGradient
             colors={[COLORS.gradientForm, COLORS.primary]}
             style={styles.linearGradient}
-            start={{y: 0.0, x: 0.0}}
-            end={{y: 1.0, x: 0.0}}>
-            {/******************** REGISTER BUTTON *********************/}
+            start={{ y: 0.0, x: 0.0 }}
+            end={{ y: 1.0, x: 0.0 }}>
             <TouchableOpacity
               onPress={handleRegister}
               activeOpacity={0.7}
@@ -131,5 +144,10 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontSize: 16,
     fontWeight: '400',
+  },
+  error: {
+    color: 'red',
+    marginTop: 10,
+    textAlign: 'center',
   },
 });

@@ -1,52 +1,37 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-import React, {useEffect, useState} from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  TextInput,
-  SafeAreaView,
-  TouchableOpacity,
-} from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, Text, View, TextInput, SafeAreaView, TouchableOpacity } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {API, COLORS, ROUTES} from '../../constants';
-// import Logo from '../../assets/icons/LOGO.svg';
-import {useNavigation} from '@react-navigation/native';
-import {useDispatch, useSelector} from 'react-redux';
-import {login} from '../../store/actions/authAction';
+import { COLORS, ROUTES } from '../../constants';
+import { useNavigation } from '@react-navigation/native';
+import { auth } from '../../../config';
+import AsyncStorage from '@react-native-async-storage/async-storage'; // Pastikan AsyncStorage diimpor
 
-const Login = props => {
-  // const {navigation} = props;
+const Login = () => {
   const navigation = useNavigation();
-
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const dispatch = useDispatch();
-  const auth = useSelector(state => state.auth);
-
-  useEffect(() => {
-    if (auth.isAuthenticated) {
-      navigation.navigate(ROUTES.HOME);
-    }
-  }, [auth.isAuthenticated]);
+  const [error, setError] = useState('');
 
   const handleLogin = () => {
-    dispatch(login(email, password));
+    auth.signInWithEmailAndPassword(email, password)
+      .then(async (userCredential) => {
+        await AsyncStorage.setItem('user', JSON.stringify(userCredential.user));
+        navigation.replace(ROUTES.HOME); // Ganti navigate dengan replace
+      })
+      .catch(error => {
+        setError(error.message);
+      });
   };
 
   const handleRegister = () => {
-    try {
-      navigation.navigate(ROUTES.REGISTER);
-    } catch (error) {
-      console.log(error);
-    }
+    navigation.navigate(ROUTES.REGISTER);
   };
+
   return (
     <SafeAreaView style={styles.main}>
       <View style={styles.container}>
         <View style={styles.wFull}>
           <View style={styles.row}>
-            {/* <Logo width={55} height={55} style={styles.mr7} />*/}
             <Text style={styles.brandName}>hydrohens</Text>
           </View>
 
@@ -69,9 +54,8 @@ const Login = props => {
             <LinearGradient
               colors={[COLORS.gradientForm, COLORS.primary]}
               style={styles.linearGradient}
-              start={{y: 0.0, x: 0.0}}
-              end={{y: 1.0, x: 0.0}}>
-              {/******************** LOGIN BUTTON *********************/}
+              start={{ y: 0.0, x: 0.0 }}
+              end={{ y: 1.0, x: 0.0 }}>
               <TouchableOpacity
                 onPress={handleLogin}
                 activeOpacity={0.7}
@@ -80,11 +64,11 @@ const Login = props => {
               </TouchableOpacity>
             </LinearGradient>
           </View>
+          {error ? <Text style={styles.error}>{error}</Text> : null}
         </View>
 
         <View style={styles.footer}>
           <Text style={styles.footerText}> Belum punya akun? </Text>
-          {/******************** REGISTER BUTTON *********************/}
           <TouchableOpacity onPress={handleRegister}>
             <Text style={styles.signupBtn}>Daftar Disini</Text>
           </TouchableOpacity>
@@ -93,8 +77,6 @@ const Login = props => {
     </SafeAreaView>
   );
 };
-
-export default Login;
 
 const styles = StyleSheet.create({
   main: {
@@ -134,7 +116,6 @@ const styles = StyleSheet.create({
     height: 55,
     paddingVertical: 0,
   },
-  // Login Btn Styles
   loginBtnWrapper: {
     height: 55,
     marginTop: 12,
@@ -169,7 +150,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginTop: 15,
   },
-  // footer
   footer: {
     position: 'absolute',
     bottom: 20,
@@ -184,7 +164,6 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     fontWeight: 'bold',
   },
-  // utils
   wFull: {
     width: '100%',
   },
@@ -198,3 +177,5 @@ const styles = StyleSheet.create({
     marginRight: 7,
   },
 });
+
+export default Login;
