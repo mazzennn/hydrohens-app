@@ -1,9 +1,10 @@
 import React from 'react';
+import { useContext } from 'react';
 import { StyleSheet, Text, SafeAreaView, TouchableOpacity, ScrollView, Image } from 'react-native';
 import { COLORS, ROUTES } from '../../constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { auth } from '../../../config'
-
+import { ProfileContext } from './ProfileContext';
 
 
 const Profile = ({ navigation }) => {
@@ -16,6 +17,7 @@ const Profile = ({ navigation }) => {
       console.error("Error logging out: ", error);
     }
   };
+  const { profileImage } = useContext(ProfileContext); 
 
   return (
     <SafeAreaView
@@ -30,7 +32,7 @@ const Profile = ({ navigation }) => {
         contentContainerStyle={{ justifyContent: 'center', alignItems: 'center' }} 
         showsVerticalScrollIndicator={false}>
         <Image 
-          style={{ height: 150, width: 150, borderRadius: 75 }} source={require('../../assets/image/user.jpeg')} />
+          style={{ height: 150, width: 150, borderRadius: 75 }} source={profileImage} />
 
           {/* <Text>{routes.params ? routes.params.userId : user.uid}</Text> */}
           <Text style={{fontSize: 18, fontWeight: 'bold', color: 'black', marginTop: 10, marginBottom: 10}}>Budiono Siregar</Text>

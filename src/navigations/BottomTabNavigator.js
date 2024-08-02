@@ -1,6 +1,6 @@
 import React from 'react';
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import {StyleSheet, Platform, TouchableOpacity} from 'react-native';
+import { createMaterialBottomTabNavigator } from '@react-navigation/material-bottom-tabs';
+import {StyleSheet, Platform, TouchableOpacity, View, Image} from 'react-native';
 import {COLORS, ROUTES} from '../constants';
 import {Home, Activity, Notifications, Profile, Wallet} from '../screens';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -9,57 +9,49 @@ import CustomTabBarButton from '../components/CustomTabBarButton';
 import CustomTabBar from '../components/CustomTabBar';
 import {useNavigation} from '@react-navigation/native';
 
-const Tab = createBottomTabNavigator();
+const Tab = createMaterialBottomTabNavigator();
 
 function BottomTabNavigator() {
   const navigation = useNavigation();
 
   return (
     <Tab.Navigator
-      tabBar={props => <CustomTabBar {...props} />}
-      screenOptions={({route}) => ({
-        headerShown: false,
-        tabBarShowLabel: false,
-        tabBarInactiveTintColor: COLORS.dark,
-        tabBarStyle: styles.tabBarStyle,
-        tabBarActiveTintColor: COLORS.primary,
-        tabBarIcon: ({color, size, focused}) => {
-          let iconName;
-
-          if (route.name === ROUTES.HOME_TAB) {
-            iconName = focused ? 'ios-home-sharp' : 'ios-home-outline';
-          } else if (route.name === ROUTES.PROFILE_NAVIGATOR) {
-            iconName = focused ? 'settings' : 'settings-outline';
-          } else if (route.name === ROUTES.Activity) {
-            iconName = focused ? 'person' : 'person-circle-outline';
-          } else if (route.name === ROUTES.NOTIFICATIONS) {
-            iconName = focused
-              ? 'md-notifications-sharp'
-              : 'md-notifications-outline';
-          }
-
-          return <Icon name={iconName} size={22} color={color} />;
-        },
-      })}>
+      inactiveColor='#BFCDDB'
+      activeColor='#151515'
+      barStyle={{
+        backgroundColor: 'white',
+        height: 60,
+        position: 'absolute',
+        bottom: 16,
+        right: 16,
+        left: 16,
+      }}
+    >
       <Tab.Screen
         name={ROUTES.HOME_TAB}
         component={Home}
         options={{
-          tabBarButton: props => <CustomTabBarButton route={{name: 'home'}} {...props} />,
+          tabBarIcon: ({ color, focused }) => (
+            <Image source={require('../assets/icons/homeicon.jpg')} style={{ height: 27, width: 27 }} />
+          ),
         }}
       />
       <Tab.Screen
         name={ROUTES.WALLET}
         component={Wallet}
         options={{
-          tabBarButton: props => <CustomTabBarButton route={{name: 'wallet'}} {...props} />,
+          tabBarIcon: ({ color }) => (
+            <Image source={require('../assets/icons/navigationicon.jpg')} style={{ height: 27, width: 27 }} />
+          ),
         }}
       />
       <Tab.Screen
         name={ROUTES.NOTIFICATIONS}
         component={Notifications}
         options={{
-          tabBarButton: props => <CustomTabBarButton route={{name: 'notifications'}} {...props} />,
+          tabBarIcon: ({ color }) => (
+            <Image source={require('../assets/icons/bell.png')} style={{ height: 27, width: 27 }} />
+          ),
         }}
       />
       <Tab.Screen
@@ -69,8 +61,8 @@ function BottomTabNavigator() {
           tabBarLabel: 'Profile',
           title: 'Profile',
           headerShown: true,
-          tabBarButton: props => (
-            <CustomTabBarButton route={{name: 'profile'}} {...props} />
+          tabBarIcon: ({ color }) => (
+            <Image source={require('../assets/icons/user.png')} style={{ height: 27, width: 27 }} />
           ),
           headerRight: () => {
             return (
@@ -79,7 +71,7 @@ function BottomTabNavigator() {
                   name={Platform.OS === 'ios' ? 'ios-menu' : 'md-menu'}
                   size={30}
                   color={COLORS.dark}
-                  style={{marginRight: 10}}
+                  style={{ marginRight: 10 }}
                 />
               </TouchableOpacity>
             );
@@ -91,15 +83,3 @@ function BottomTabNavigator() {
 }
 
 export default BottomTabNavigator;
-
-const styles = StyleSheet.create({
-  tabBarStyle: {
-    position: 'absolute',
-    backgroundColor: COLORS.transparent,
-    borderTopWidth: 0,
-    bottom: 15,
-    right: 10,
-    left: 10,
-    height: 92,
-  },
-});
