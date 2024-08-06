@@ -29,7 +29,7 @@ function BottomTabNavigator() {
     >
       <Tab.Screen
         name={ROUTES.HOME_TAB}
-        component={Home}
+        component={Monitoring}
         options={{
           tabBarIcon: ({ color, focused }) => (
             <Image source={require('../assets/icons/homeicon.jpg')} style={{ height: 27, width: 27 }} />
@@ -38,7 +38,7 @@ function BottomTabNavigator() {
       />
       <Tab.Screen
         name={ROUTES.WALLET}
-        component={Wallet}
+        component={Kontrol}
         options={{
           tabBarIcon: ({ color }) => (
             <Image source={require('../assets/icons/navigationicon.jpg')} style={{ height: 27, width: 27 }} />
@@ -47,7 +47,7 @@ function BottomTabNavigator() {
       />
       <Tab.Screen
         name={ROUTES.NOTIFICATIONS}
-        component={Notifications}
+        component={Notifikasi}
         options={{
           tabBarIcon: ({ color }) => (
             <Image source={require('../assets/icons/bell.png')} style={{ height: 27, width: 27 }} />
@@ -58,8 +58,8 @@ function BottomTabNavigator() {
         name={ROUTES.PROFILE_SETTINGS}
         component={ProfileNavigator}
         options={{
-          tabBarLabel: 'Profile',
-          title: 'Profile',
+          tabBarLabel: 'Profil',
+          title: 'Profil',
           headerShown: true,
           tabBarIcon: ({ color }) => (
             <Image source={require('../assets/icons/user.png')} style={{ height: 27, width: 27 }} />
