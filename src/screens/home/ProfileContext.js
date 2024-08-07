@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export const ProfileContext = createContext();
 
 export const ProfileProvider = ({ children }) => {
-  const [profileImage, setProfileImage] = useState(require('../../assets/default_profile.png')); // Default image
+  const [profileImage, setProfileImage] = useState(require('../../assets/image/user.jpeg')); // Default image
 
   useEffect(() => {
     const loadProfileImage = async () => {
