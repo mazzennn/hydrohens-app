@@ -1,12 +1,5 @@
 import React, { useState } from 'react';
-import {
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
@@ -21,6 +14,7 @@ const Register = () => {
   const navigation = useNavigation();
 
   const handleRegister = () => {
+    setError(''); // Clear previous errors
     auth.createUserWithEmailAndPassword(email, password)
       .then(userCredential => {
         // Signed up successfully
@@ -30,12 +24,25 @@ const Register = () => {
         user.updateProfile({
           displayName: name
         }).then(() => {
-          navigation.navigate(ROUTES.LOGIN);
+          Alert.alert(
+            "Registration Successful",
+            "You have registered successfully.",
+            [
+              {
+                text: "OK",
+                onPress: () => navigation.navigate(ROUTES.LOGIN)
+              }
+            ]
+          );
         });
       })
       .catch(error => {
         // Handle errors here
-        setError(error.message);
+        if (error.code === 'auth/email-already-in-use') {
+          setError('The email address is already in use by another account.');
+        } else {
+          setError(error.message);
+        }
       });
   };
 
