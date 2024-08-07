@@ -1,5 +1,6 @@
 import firebase from "firebase/compat/app";
 import "firebase/compat/auth";
+import 'firebase/compat/firestore';
 import { getDatabase } from "firebase/database";
 
 const firebaseConfig = {
@@ -19,5 +20,7 @@ if (firebase.apps.length === 0) {
 
 const db = getDatabase();
 const auth = firebase.auth();
+const firestore = firebase.firestore();
+const serverTimestamp = firebase.firestore.FieldValue.serverTimestamp;
 
-export { db, auth };
+export { db, auth, firestore, serverTimestamp };

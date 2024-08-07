@@ -11,14 +11,17 @@ const Authentication = ({ navigation }) => {
       if (user) {
         navigation.replace(ROUTES.HOME);
       } else {
-        auth.onAuthStateChanged(currentUser => {
+        const unsubscribe = auth.onAuthStateChanged(currentUser => {
           if (currentUser) {
             AsyncStorage.setItem('user', JSON.stringify(currentUser));
+            AsyncStorage.setItem('userUid', currentUser.uid); // Menyimpan UID pengguna yang terautentikasi
             navigation.replace(ROUTES.HOME);
           } else {
             navigation.replace('AuthenticationStack');
           }
         });
+
+        return () => unsubscribe(); // Membersihkan listener saat komponen di-unmount
       }
     };
 

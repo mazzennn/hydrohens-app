@@ -11,7 +11,8 @@ const Profile = ({ navigation }) => {
     try {
       await auth.signOut();
       await AsyncStorage.removeItem('user');
-      navigation.replace('AuthenticationStack');
+      await AsyncStorage.removeItem('userUid');
+      // navigation.replace('AuthenticationStack');
     } catch (error) {
       console.error("Error logging out: ", error);
     }

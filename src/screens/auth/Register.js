@@ -3,7 +3,7 @@ import {SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
-import { auth } from '../../../config';
+import { auth, firestore, serverTimestamp } from '../../../config';
 
 const Register = () => {
   const [email, setEmail] = useState('');
@@ -13,37 +13,45 @@ const Register = () => {
 
   const navigation = useNavigation();
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     setError(''); // Clear previous errors
-    auth.createUserWithEmailAndPassword(email, password)
-      .then(userCredential => {
-        // Signed up successfully
-        const user = userCredential.user;
-        console.log('User created: ', user);
-        // Update user profile with display name
-        user.updateProfile({
-          displayName: name
-        }).then(() => {
-          Alert.alert(
-            "Registration Successful",
-            "You have registered successfully.",
-            [
-              {
-                text: "OK",
-                onPress: () => navigation.navigate(ROUTES.LOGIN)
-              }
-            ]
-          );
-        });
-      })
-      .catch(error => {
-        // Handle errors here
-        if (error.code === 'auth/email-already-in-use') {
-          setError('The email address is already in use by another account.');
-        } else {
-          setError(error.message);
-        }
+
+    try {
+      const userCredentialReg = await auth.createUserWithEmailAndPassword(email, password);
+      const user = userCredentialReg.user;
+      console.log('User created: ', user);
+
+      // Save user data to Firestore
+      await firestore.collection('users').doc(user.uid).set({
+        uid: user.uid,
+        email: user.email,
+        name: name,
+        photoURL: 'user.jpeg',
+        createdAt: serverTimestamp(),
       });
+      console.log('User data saved to Firestore');
+
+      navigation.navigate("AuthenticationStack")
+
+      Alert.alert(
+        "Registration Successful",
+        "You have registered successfully.",
+        [
+          {
+            text: "OK",
+            onPress: () => navigation.navigate("AuthenticationStack")
+          }
+        ]
+      );
+    } catch (error) {
+      // Handle errors here
+      if (error.code === 'auth/email-already-in-use') {
+        setError('The email address is already in use by another account.');
+      } else {
+        setError(error.message);
+      }
+      console.error('Error creating user: ', error);
+    }
   };
 
   return (
