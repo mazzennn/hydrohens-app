@@ -1,7 +1,8 @@
 import React from 'react';
-import {StyleSheet, Text, View, FlatList} from 'react-native';
-import {COLORS} from '../../constants';
+import { StyleSheet, Text, View, FlatList, SafeAreaView } from 'react-native';
+import { COLORS } from '../../constants';
 
+// Data sensor yang akan ditampilkan
 const data = [
   { id: '1', sensor: 'TDS', value: '150 ppm', timestamp: '2024-08-07 10:00' },
   { id: '2', sensor: 'Suhu', value: '25°C', timestamp: '2024-08-07 10:00' },
@@ -11,6 +12,7 @@ const data = [
   { id: '6', sensor: 'Water Level', value: '2.5 m', timestamp: '2024-08-07 10:00' },
 ];
 
+// Komponen item yang menampilkan data sensor
 const HistoryItem = ({ item }) => (
   <View style={styles.itemContainer}>
     <Text style={styles.sensorText}>{item.sensor}</Text>
@@ -19,52 +21,67 @@ const HistoryItem = ({ item }) => (
   </View>
 );
 
-const Notification = () => {
-  return (
-    <View style={styles.container}>
-      <FlatList
-        data={data}
-        renderItem={HistoryItem}
-        keyExtractor={item => item.id}
-      />
+// Komponen utama untuk menampilkan riwayat sensor
+const Notification = () => (
+  <SafeAreaView style={styles.container}>
+    <View style={styles.header}>
+      <Text style={styles.headerText}>History</Text>
     </View>
-  );
-};
+    <FlatList
+      data={data}
+      renderItem={({ item }) => <HistoryItem item={item} />}
+      keyExtractor={(item) => item.id}
+      contentContainerStyle={styles.contentContainer}
+    />
+  </SafeAreaView>
+);
 
 export default Notification;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+    backgroundColor: COLORS.white,
+  },
+  header: {
+    padding: 20,
+    backgroundColor: COLORS.primary,
     alignItems: 'center',
-    backgroundColor: COLORS.bgColor,
-    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.grey,
+  },
+  headerText: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: COLORS.white,
+  },
+  contentContainer: {
+    paddingBottom: 100, // Ruang ekstra di bawah untuk menghindari overlap dengan BottomTabNavigator
   },
   itemContainer: {
     backgroundColor: COLORS.white,
-    padding: 16,
-    borderRadius: 8,
-    marginVertical: 8,
-    width: '100%',
+    padding: 24,
+    borderRadius: 12,
+    marginVertical: 12,
+    marginHorizontal: 20,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 4,
   },
   sensorText: {
-    fontSize: 18,
+    fontSize: 24,
     fontWeight: 'bold',
     color: COLORS.primary,
   },
   valueText: {
-    fontSize: 16,
+    fontSize: 20,
     color: COLORS.secondary,
   },
   timestampText: {
-    fontSize: 14,
+    fontSize: 18,
     color: COLORS.grey,
-    marginTop: 4,
+    marginTop: 8,
   },
 });

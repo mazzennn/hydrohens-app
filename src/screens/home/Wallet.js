@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, StyleSheet, Alert } from 'react-native';
-import FetchData from './FetchData';
+import { View, StyleSheet, Alert, TouchableOpacity, Text } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import FetchData from './FetchData';
 
 const Wallet = () => {
   const handleWaterDispenser = () => {
@@ -17,38 +17,37 @@ const Wallet = () => {
       <View style={styles.dataContainer}>
         <FetchData />
         <View style={styles.buttonRow}>
-          <Icon.Button
-            name="tint"
-            backgroundColor="#3b5998"
-            onPress={handleWaterDispenser ('Katup 1')}
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => handleWaterDispenser('Katup 1')}
           >
-            Beri Air Minum
-          </Icon.Button>
-          <Icon.Button
-            name="bell"
-            backgroundColor="#3b5998"
+            <Icon name="tint" size={20} color="#fff" />
+            <Text style={styles.buttonText}>Beri Air Minum</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.button}
             onPress={() => handleButtonPress('Katup 2')}
           >
-            Notification
-          </Icon.Button>
+            <Icon name="bell" size={20} color="#fff" />
+            <Text style={styles.buttonText}>Notification</Text>
+          </TouchableOpacity>
         </View>
         <View style={styles.buttonRow}>
-          <Icon.Button
-            name="cog"
-            backgroundColor="#3b5998"
+          <TouchableOpacity
+            style={styles.button}
             onPress={() => handleButtonPress('Katup 3')}
           >
-            Settings
-          </Icon.Button>
-          <Icon.Button
-            name="info-circle"
-            backgroundColor="#3b5998"
+            <Icon name="cog" size={20} color="#fff" />
+            <Text style={styles.buttonText}>Settings</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.button}
             onPress={() => handleButtonPress('Katup 4')}
           >
-            Info
-          </Icon.Button>
+            <Icon name="info-circle" size={20} color="#fff" />
+            <Text style={styles.buttonText}>Info</Text>
+          </TouchableOpacity>
         </View>
-        {/* <View style={styles.helperLineVertical} /> */}
       </View>
     </View>
   );
@@ -69,23 +68,31 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    elevation: 5, 
-    shadowColor: '#000', 
+    elevation: 5,
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2, 
-    shadowRadius: 5, 
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
   },
   buttonRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginVertical: 10,
   },
-  helperLineVertical: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: '50%',
-    width: 1,
-    backgroundColor: 'red',
+  button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#3b5998',
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    borderRadius: 5,
+    marginHorizontal: 5,
+  },
+  buttonText: {
+    color: '#fff',
+    marginLeft: 10,
+    fontSize: 16,
   },
 });
+
+

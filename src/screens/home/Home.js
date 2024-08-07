@@ -1,37 +1,35 @@
-import {
-  View,
-  Text,
-  ImageBackground,
-  ActivityIndicator,
-  StyleSheet
-} from 'react-native';
 import React, { useEffect, useState } from 'react';
-import { deviceHeight, deviceWidth } from './Dimensions';
+import { View, Text, ActivityIndicator, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { COLORS } from '../../constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { db } from '../../../config';
 import { ref, onValue } from 'firebase/database';
-import FetchData from './FetchData';
-
 
 const Home = () => {
-  const [data, setData] = useState();
+  const [data, setData] = useState(null);
   const [latestData, setLatestData] = useState(null);
   const [userUid, setUserUid] = useState('');
   const [loading, setLoading] = useState(true);
+  const [location, setLocation] = useState('');
 
   useEffect(() => {
     fetch(
       'https://api.openweathermap.org/data/2.5/weather?lat=-6.99306000&lon=110.42083000&appid=db788e185319db384c185cd973bfbe16',
     )
       .then((res) => res.json())
-      .then((res) => setData(res))
+      .then((res) => {
+        setData(res);
+        if (res && res.name) {
+          setLocation(res.name);
+        }
+      })
       .catch((err) => console.log(err));
   }, []);
 
   useEffect(() => {
     const fetchUserUid = async () => {
       const storedUserUid = await AsyncStorage.getItem('userUid');
-      console.log('UID loaded:', storedUserUid); // Log UID
       if (storedUserUid) {
         setUserUid(storedUserUid);
       }
@@ -49,16 +47,15 @@ const Home = () => {
       const data = snapshot.val();
       if (data) {
         const keys = Object.keys(data);
-        const latestKey = keys[keys.length - 1]; // Kunci terbaru
+        const latestKey = keys[keys.length - 1];
         const latestPost = { id: latestKey, ...data[latestKey] };
-        console.log(latestPost);
         setLatestData(latestPost);
       } else {
         setLatestData(null);
       }
     });
 
-    return () => unsubscribe(); // Cleanup listener saat komponen unmount
+    return () => unsubscribe();
   }, [userUid]);
 
   if (loading) {
@@ -70,76 +67,151 @@ const Home = () => {
   }
 
   return (
-    <View>
-      <ImageBackground
-        source={require('../../assets/image/backgrou.jpg')}
-        style={{ height: deviceHeight, width: deviceWidth }}
-        imageStyle={{ opacity: 0.6, backgroundColor: 'black' }}
-      />
-      <View style={{ position: 'absolute', paddingVertical: 20, paddingHorizontal: 15 }}>
-        {data ?
-          <View
-            style={{
-              flexDirection: 'column',
-              justifyContent: 'center',
-              alignItems: 'center',
-              marginTop: 15,
-              height: deviceHeight - 600,
-            }}
-          >
-            <Text style={{ color: 'white', fontSize: 30 }}>Semarang</Text>
-            <Text style={{ color: 'white', fontSize: 45, marginTop: 10, marginBottom: 10 }}>
-              {(data['main']['temp'] - 273).toFixed(2)}&deg; C
-            </Text>
-            <Text style={{ fontSize: 30, color: 'white' }}>{data['weather'][0]['main']}</Text>
-            <Text></Text>
-          </View> : null
-        }
-        <View style={{height: 350, marginTop: 60, backgroundColor: '#f6f4e4', width: 350 }}>
-          <View style={{justifyContent: 'space-around', flexDirection: 'row'}}>
-            <View style={{width:150, height: 150, backgroundColor:'#25283d', marginBottom: 15, marginTop: 10}}>
-              <Text style={{fontSize: 20, color: 'white', textAlign: 'center', marginTop: 10}}>Tingkat pH</Text>
-              <Text style={{ fontSize: 40, color: 'white', textAlign: 'center', marginTop: 20 }}>
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scrollContainer}>
+        <View style={styles.header}>
+          <Text style={styles.headerText}>Monitoring</Text>
+        </View>
+        <View style={styles.weatherContainer}>
+          {data ? (
+            <View style={styles.weatherInfoContainer}>
+              <View style={styles.locationContainer}>
+                <Icon name="location-sharp" size={24} color="black" style={styles.icon} />
+                <Text style={styles.locationText}>{location}</Text>
+              </View>
+              <Text style={styles.temperatureText}>
+                {(data['main']['temp'] - 273).toFixed(2)}&deg; C
+              </Text>
+              <Text style={styles.weatherMainText}>{data['weather'][0]['main']}</Text>
+            </View>
+          ) : null}
+        </View>
+        <View style={styles.dataContainer}>
+          <View style={styles.row}>
+            <View style={styles.circle}>
+              <Text style={styles.circleText}>Tingkat pH</Text>
+              <Text style={styles.circleValue}>
                 {latestData ? `${latestData.ph}` : '-'}
               </Text>
             </View>
-            <View style={{ width: 150, height: 150, backgroundColor: '#25283d', marginBottom: 15, marginTop: 10 }}>
-              <Text style={{ fontSize: 20, color: 'white', textAlign: 'center', marginTop: 10 }}>Total Dissolved Solids</Text>
-              <Text style={{ fontSize: 40, color: 'white', textAlign: 'center', marginTop: 20 }}>
+            <View style={styles.circle}>
+              <Text style={styles.circleText}>Total Dissolved Solids</Text>
+              <Text style={styles.circleValue}>
                 {latestData ? `${latestData.tds}` : '-'}
               </Text>
             </View>
           </View>
-
-          <View style={{ justifyContent: 'space-around', flexDirection: 'row' }}>
-            <View style={{ width: 150, height: 150, backgroundColor: '#25283d', marginBottom: 10, marginTop: 15 }}>
-              <Text style={{ fontSize: 20, color: 'white', textAlign: 'center', marginTop: 10 }}>Water Flow</Text>
-              <Text style={{ fontSize: 20, color: 'white', marginLeft: 50 }}> 30 % </Text>
-              <Text style={{ fontSize: 20, color: 'white', textAlign: 'center', marginTop: 10 }}>Ketinggian Air</Text>
-              <Text style={{ fontSize: 20, color: 'white', marginLeft: 50 }}> 30 % </Text>
+          <View style={styles.row}>
+            <View style={styles.circle}>
+              <Text style={styles.circleText}>Water Flow</Text>
+              <Text style={styles.circleValue}> 30 % </Text>
             </View>
-            <View style={{ width: 150, height: 150, backgroundColor: '#25283d', marginBottom: 10, marginTop: 15 }}>
-              <Text style={{ fontSize: 20, color: 'white', textAlign: 'center', marginTop: 10 }}>Turbidity</Text>
-              <Text style={{ fontSize: 40, color: 'white', textAlign: 'center', marginTop: 20 }}> 30% </Text>
+            <View style={styles.circle}>
+              <Text style={styles.circleText}>Ketinggian Air</Text>
+              <Text style={styles.circleValue}> 30 % </Text>
+            </View>
+          </View>
+          <View style={styles.row}>
+            <View style={styles.circle}>
+              <Text style={styles.circleText}>Turbidity</Text>
+              <Text style={styles.circleValue}> 30% </Text>
+            </View>
+            <View style={styles.circle}>
+              <Text style={styles.circleText}>Suhu</Text>
+              <Text style={styles.circleValue}>
+                {latestData ? `${latestData.temperature}` : '-'}
+              </Text>
             </View>
           </View>
         </View>
-        {/* <Text style={{color: 'white', fontSize: 23, paddingHorizontal:10, marginTop:30,marginBottom: 20}}>
-            Hasil Pengujian
-          </Text>
-          <FlatList 
-            horizontal
-            data={sensor} 
-            renderItem={({item}) => (
-              <Cards name={item.name} image={item.image} />
-            )} 
-          /> */}
-      </View>
-    </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
+export default Home;
+
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  scrollContainer: {
+    flexGrow: 1,
+    padding: 16,
+  },
+  header: {
+    paddingVertical: 20,
+    backgroundColor: COLORS.primary,
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.grey,
+  },
+  headerText: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: COLORS.white,
+  },
+  weatherContainer: {
+    alignItems: 'center',
+    marginVertical: 20,
+  },
+  weatherInfoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    width: '100%',
+  },
+  locationContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  locationText: {
+    fontSize: 20,
+    color: 'black',
+  },
+  icon: {
+    marginRight: 8,
+  },
+  temperatureText: {
+    color: 'black',
+    fontSize: 20,
+    marginVertical: 10,
+  },
+  weatherMainText: {
+    fontSize: 20,
+    color: 'black',
+  },
+  dataContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    width: '100%',
+    marginBottom: 15,
+  },
+  circle: {
+    width: 130,
+    height: 130,
+    backgroundColor: '#25283d',
+    borderRadius: 65, // Setengah dari width dan height
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 10,
+  },
+  circleText: {
+    fontSize: 15,
+    color: 'white',
+    textAlign: 'center',
+  },
+  circleValue: {
+    fontSize: 20,
+    color: 'white',
+    textAlign: 'center',
+    marginTop: 10,
+  },
   loader: {
     flex: 1,
     justifyContent: 'center',
@@ -147,4 +219,3 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Home;

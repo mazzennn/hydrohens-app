@@ -1,10 +1,11 @@
 import React, { useState, useContext } from 'react';
-import { View, Text, TextInput, Button, Image, StyleSheet, Alert } from 'react-native';
+import { View, Text, TextInput, Image, StyleSheet, Alert, TouchableOpacity } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
-import { ProfileContext } from './ProfileContext';
+import { ProfileContext } from './ProfileContext'; // Pastikan path ini benar
+import Icon from 'react-native-vector-icons/Ionicons'; // Import Icon
 
 const EditProfile = ({ navigation }) => {
-  const { profileImage, setProfileImage } = useContext(ProfileContext);
+  const { profileImage, updateProfileImage } = useContext(ProfileContext);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
 
@@ -19,8 +20,9 @@ const EditProfile = ({ navigation }) => {
       } else if (response.errorMessage) {
         console.log('ImagePicker Error: ', response.errorMessage);
       } else {
-        const source = { uri: response.assets[0].uri };
-        setProfileImage(source);
+        const source = response.assets[0].uri;
+        updateProfileImage(source); // Update using context function
+        Alert.alert('Yeay', 'Foto profilmu berhasil diubah');
       }
     });
   };
@@ -32,14 +34,22 @@ const EditProfile = ({ navigation }) => {
     }
 
     // Implement your password change logic here
-    Alert.alert('Success', 'Password changed successfully!');
+    Alert.alert('Yeay', 'Password berhasil diubah');
   };
 
   return (
     <View style={styles.container}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Icon name="arrow-back" size={24} color="black" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Edit Profil</Text>
+      </View>
       <View style={styles.profileImageContainer}>
         <Image source={profileImage} style={styles.profileImage} />
-        <Button title="Ubah Foto Profil" onPress={selectProfileImage} />
+        <TouchableOpacity style={styles.button} onPress={selectProfileImage}>
+          <Text style={styles.buttonText}>Ubah Foto Profil</Text>
+        </TouchableOpacity>
       </View>
       <View style={styles.changePasswordContainer}>
         <TextInput
@@ -56,22 +66,30 @@ const EditProfile = ({ navigation }) => {
           secureTextEntry
           style={styles.input}
         />
-        <Button title="Change Password" onPress={changePassword} />
-        
+        <TouchableOpacity style={styles.button} onPress={changePassword}>
+          <Text style={styles.buttonText}>Ubah Password</Text>
+        </TouchableOpacity>
       </View>
-      <Button title="Back" onPress={() => navigation.goBack()} />
     </View>
   );
 };
+
+export default EditProfile;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
   },
-  title: {
-    fontSize: 24,
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 20,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginLeft: 10,
   },
   profileImageContainer: {
     alignItems: 'center',
@@ -93,6 +111,14 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     borderRadius: 5,
   },
+  button: {
+    backgroundColor: '#007bff',
+    padding: 10,
+    borderRadius: 5,
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 16,
+  },
 });
-
-export default EditProfile;

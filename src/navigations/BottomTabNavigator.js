@@ -31,6 +31,8 @@ function BottomTabNavigator() {
         name={ROUTES.HOME_TAB}
         component={Home}
         options={{
+          tabBarLabel: 'Monitoring',
+          title: 'Monitoring',
           tabBarIcon: ({ color, focused }) => (
             <Image source={require('../assets/icons/homeicon.jpg')} style={{ height: 27, width: 27 }} />
           ),
@@ -40,6 +42,8 @@ function BottomTabNavigator() {
         name={ROUTES.WALLET}
         component={Wallet}
         options={{
+          tabBarLabel: 'Kontrol',
+          title: 'Kontrol',
           tabBarIcon: ({ color }) => (
             <Image source={require('../assets/icons/navigationicon.jpg')} style={{ height: 27, width: 27 }} />
           ),
@@ -49,6 +53,8 @@ function BottomTabNavigator() {
         name={ROUTES.NOTIFICATIONS}
         component={Notifications}
         options={{
+          tabBarLabel: 'History',
+          title: 'History',
           tabBarIcon: ({ color }) => (
             <Image source={require('../assets/icons/bell.png')} style={{ height: 27, width: 27 }} />
           ),
