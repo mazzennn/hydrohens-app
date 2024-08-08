@@ -7,21 +7,23 @@ import { auth } from '../../../config';
 const Authentication = ({ navigation }) => {
   useEffect(() => {
     const checkAuthStatus = async () => {
-      const user = await AsyncStorage.getItem('user');
-      if (user) {
+      // Cek apakah UID pengguna disimpan di AsyncStorage
+      const storedUserUid = await AsyncStorage.getItem('userUid');
+      if (storedUserUid) {
         navigation.replace(ROUTES.HOME);
       } else {
-        const unsubscribe = auth.onAuthStateChanged(currentUser => {
+        // Jika tidak ada UID di AsyncStorage, periksa status autentikasi Firebase
+        const unsubscribe = auth.onAuthStateChanged(async (currentUser) => {
           if (currentUser) {
-            AsyncStorage.setItem('user', JSON.stringify(currentUser));
-            AsyncStorage.setItem('userUid', currentUser.uid); // Menyimpan UID pengguna yang terautentikasi
+            await AsyncStorage.setItem('userUid', currentUser.uid);
             navigation.replace(ROUTES.HOME);
           } else {
             navigation.replace('AuthenticationStack');
           }
         });
 
-        return () => unsubscribe(); // Membersihkan listener saat komponen di-unmount
+        // Membersihkan listener saat komponen di-unmount
+        return () => unsubscribe();
       }
     };
 

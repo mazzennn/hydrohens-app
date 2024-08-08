@@ -1,18 +1,58 @@
-import React, { useContext } from 'react';
-import { StyleSheet, Text, SafeAreaView, TouchableOpacity, ScrollView, Image, View } from 'react-native';
+import React, { useEffect, useState, useContext } from 'react';
+import { StyleSheet, Text, SafeAreaView, TouchableOpacity, ScrollView, Image, View, ActivityIndicator  } from 'react-native';
 import { COLORS, ROUTES } from '../../constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { auth } from '../../../config';
+import { auth, firestore } from '../../../config';
 import { ProfileContext } from './ProfileContext';
-import Icon from 'react-native-vector-icons/Ionicons'; // Pastikan untuk menginstal pustaka ini
+import Icon from 'react-native-vector-icons/Ionicons';
 
 const Profile = ({ navigation }) => {
+  const [userData, setUserData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [userUid, setUserUid] = useState('');
+
+  useEffect(() => {
+    const fetchUserUid = async () => {
+      const storedUserUid = await AsyncStorage.getItem('userUid');
+      if (storedUserUid) {
+        setUserUid(storedUserUid);
+      }
+      setLoading(false);
+    };
+
+    fetchUserUid();
+  }, []);
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        if (userUid) {
+          const userDoc = await firestore.collection('users').doc(userUid).get();
+          if (userDoc.exists) {
+            setUserData(userDoc.data());
+          } else {
+            console.log('No such document!');
+          }
+        } else {
+          console.log('No UID provided');
+        }
+      } catch (err) {
+        console.error('Error fetching user data:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserData();
+  }, [userUid]);
+  
   const handleLogout = async () => {
     try {
       await auth.signOut();
       await AsyncStorage.removeItem('user');
       await AsyncStorage.removeItem('userUid');
-      // navigation.replace('AuthenticationStack');
+      navigation.replace('AuthenticationStack');
     } catch (error) {
       console.error("Error logging out: ", error);
     }
@@ -25,35 +65,53 @@ const Profile = ({ navigation }) => {
       <View style={styles.header}>
         <Text style={styles.headerText}>Profil</Text>
       </View>
-      <ScrollView 
-        style={styles.scrollView} 
-        contentContainerStyle={styles.scrollViewContent} 
-        showsVerticalScrollIndicator={false}
-      >
-        <Image 
-          style={styles.profileImage} 
-          source={profileImage} 
-        />
-        <Text style={styles.nameText}>Budiono Siregar</Text>
-        <Text style={styles.descriptionText}>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque gravida dolor lectus, in gravida quam feugiat et. Interdum et malesuada fames ac ante ipsum primis in faucibus. Suspendisse tristique porta risus eu faucibus.
-        </Text>
-      </ScrollView>
-      <View style={styles.buttonContainer}>
-        <TouchableOpacity 
-          onPress={() => navigation.navigate('EditProfile')}
-          style={styles.button}
+      {loading ? (
+        <View style={styles.loader}>
+          <ActivityIndicator size="large" color="#0000ff" />
+        </View>
+      ) : (
+        <ScrollView 
+          style={styles.scrollView} 
+          contentContainerStyle={styles.scrollViewContent} 
+          showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.buttonText}>Edit Profile</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={handleLogout}
-          style={[styles.button, styles.logoutButton]}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.buttonText}>Log out</Text>
-        </TouchableOpacity>
-      </View>
+          {userData ? (
+            <View style={styles.profileContainer}>
+              <Image 
+                style={styles.profileImage} 
+                source={profileImage} 
+              />
+              <Text style={styles.nameText}>{userData.name}</Text>
+              <View style={styles.infoContainer}>
+                <Text style={styles.label}>Email</Text>
+                <Text style={styles.data}>{userData.email}</Text>
+              </View>
+              <View style={styles.infoContainer}>
+                <Text style={styles.label}>UID</Text>
+                <Text style={styles.data}>{userData.uid}</Text>
+              </View>
+            </View>
+          ) : (
+            <Text style={styles.noDataText}>No user data found.</Text>
+          )}
+        </ScrollView>
+      )}
+
+          <View style={styles.buttonContainer}>
+              <TouchableOpacity 
+              onPress={() => navigation.navigate('EditProfile')}
+              style={styles.button}
+              >
+              <Text style={styles.buttonText}>Edit Profile</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+              onPress={handleLogout}
+              style={[styles.button, styles.logoutButton]}
+              activeOpacity={0.8}
+              >
+              <Text style={styles.buttonText}>Log out</Text>
+              </TouchableOpacity>
+            </View>
     </SafeAreaView>
   );
 };
@@ -68,20 +126,24 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 20,
+    padding: 10,
     backgroundColor: COLORS.primary,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.grey,
+    shadowColor: '#000', // Warna bayangan
+    shadowOffset: { width: 0, height: 4 }, // Jarak bayangan
+    shadowOpacity: 0.3, // Opacity bayangan
+    shadowRadius: 8, // Radius bayangan
+    elevation: 8, // Elevation untuk Android
   },
   backButton: {
     marginRight: 15,
-  },
+  }, 
   headerText: {
     fontSize: 24,
     fontWeight: 'bold',
     color: COLORS.white,
     flex: 1,
-    textAlign: 'center',
+    textAlign: 'flex-start',
+    marginHorizontal: 5,
   },
   scrollView: {
     flex: 1,
@@ -89,17 +151,21 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   scrollViewContent: {
+    flexGrow: 1,
+  },
+  profileContainer: {
     justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: 20,
   },
   profileImage: {
     height: 150,
     width: 150,
     borderRadius: 75,
-    marginBottom: 20,
+    marginBottom: 5,
   },
   nameText: {
-    fontSize: 18,
+    fontSize: 24,
     fontWeight: 'bold',
     color: 'black',
     marginBottom: 10,
@@ -112,6 +178,22 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     paddingHorizontal: 20,
   },
+  label: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: 'black',
+    marginBottom: 5,
+  },
+  data: {
+    fontSize: 16,
+    color: '#333',
+  },
+  infoContainer: {
+    width: '100%',
+    paddingHorizontal: 20,
+    marginBottom: 10,
+    alignItems: 'flex-start',
+  },
   buttonContainer: {
     width: '100%',
     alignItems: 'center',
@@ -119,11 +201,12 @@ const styles = StyleSheet.create({
   },
   button: {
     backgroundColor: COLORS.primary,
-    padding: 17,
+    padding: 15,
     borderRadius: 5,
     fontSize: 18,
-    width: 300,
+    width: '80%',
     marginBottom: 10,
+    alignItems: 'center',
   },
   buttonText: {
     color: '#fff',
@@ -132,6 +215,7 @@ const styles = StyleSheet.create({
   },
   logoutButton: {
     marginBottom: 230,
+    backgroundColor: '#FF3B30',
   },
 });
 
