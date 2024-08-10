@@ -68,10 +68,10 @@ const Home = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.header}>
           <Text style={styles.headerText}>Monitoring</Text>
         </View>
+      <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.weatherContainer}>
           {data ? (
             <View style={styles.weatherInfoContainer}>
@@ -141,16 +141,23 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   header: {
-    paddingVertical: 20,
-    backgroundColor: COLORS.primary,
+    flexDirection: 'row',
     alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.grey,
+    padding: 10,
+    backgroundColor: COLORS.primary,
+    shadowColor: '#000', // Warna bayangan
+    shadowOffset: { width: 0, height: 4 }, // Jarak bayangan
+    shadowOpacity: 0.3, // Opacity bayangan
+    shadowRadius: 8, // Radius bayangan
+    elevation: 8, // Elevation untuk Android
   },
   headerText: {
     fontSize: 24,
     fontWeight: 'bold',
     color: COLORS.white,
+    flex: 1,
+    textAlign: 'flex-start',
+    marginHorizontal: 5,
   },
   weatherContainer: {
     alignItems: 'center',

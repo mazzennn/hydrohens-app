@@ -3,7 +3,7 @@ import { SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View, Aler
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
-import { auth } from '../../../config';
+import { auth, firestore, serverTimestamp } from '../../../config';
 
 const Register = () => {
   const [email, setEmail] = useState('');
@@ -14,33 +14,30 @@ const Register = () => {
   const navigation = useNavigation();
 
   const handleRegister = () => {
-    setError(''); // Bersihkan error sebelumnya
+    setError(''); // Clear previous errors
     auth.createUserWithEmailAndPassword(email, password)
       .then(userCredential => {
+        // Signed up successfully
         const user = userCredential.user;
         console.log('User created: ', user);
-
-        // Perbarui profil pengguna dengan nama
+        // Update user profile with display name
         user.updateProfile({
-          displayName: name,
+          displayName: name
         }).then(() => {
-          // Kirim email verifikasi
-          user.sendEmailVerification()
-            .then(() => {
-              Alert.alert(
-                'Pendaftaranmu Berhasil',
-                'Silakan periksa emailmu untuk Verifikasi email kamu',
-                [
-                  {
-                    text: 'OK',
-                  },
-                ]
-              );
-            });
+          Alert.alert(
+            "Registration Successful",
+            "You have registered successfully.",
+            [
+              {
+                text: "OK",
+                onPress: () => navigation.navigate(ROUTES.LOGIN)
+              }
+            ]
+          );
         });
       })
       .catch(error => {
-        // Tangani error
+        // Handle errors here
         if (error.code === 'auth/email-already-in-use') {
           setError('The email address is already in use by another account.');
         } else {
