@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert} from 'react-native';
+import { SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
@@ -14,30 +14,33 @@ const Register = () => {
   const navigation = useNavigation();
 
   const handleRegister = () => {
-    setError(''); // Clear previous errors
+    setError(''); // Bersihkan error sebelumnya
     auth.createUserWithEmailAndPassword(email, password)
       .then(userCredential => {
-        // Signed up successfully
         const user = userCredential.user;
         console.log('User created: ', user);
-        // Update user profile with display name
+
+        // Perbarui profil pengguna dengan nama
         user.updateProfile({
-          displayName: name
+          displayName: name,
         }).then(() => {
-          Alert.alert(
-            "Registration Successful",
-            "You have registered successfully.",
-            [
-              {
-                text: "OK",
-                onPress: () => navigation.navigate(ROUTES.LOGIN)
-              }
-            ]
-          );
+          // Kirim email verifikasi
+          user.sendEmailVerification()
+            .then(() => {
+              Alert.alert(
+                'Pendaftaranmu Berhasil',
+                'Silakan periksa emailmu untuk Verifikasi email kamu',
+                [
+                  {
+                    text: 'OK',
+                  },
+                ]
+              );
+            });
         });
       })
       .catch(error => {
-        // Handle errors here
+        // Tangani error
         if (error.code === 'auth/email-already-in-use') {
           setError('The email address is already in use by another account.');
         } else {
@@ -80,11 +83,13 @@ const Register = () => {
             colors={[COLORS.gradientForm, COLORS.primary]}
             style={styles.linearGradient}
             start={{ y: 0.0, x: 0.0 }}
-            end={{ y: 1.0, x: 0.0 }}>
+            end={{ y: 1.0, x: 0.0 }}
+          >
             <TouchableOpacity
               onPress={handleRegister}
               activeOpacity={0.7}
-              style={styles.loginBtn}>
+              style={styles.loginBtn}
+            >
               <Text style={styles.loginText}>Register</Text>
             </TouchableOpacity>
           </LinearGradient>

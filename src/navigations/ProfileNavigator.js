@@ -1,6 +1,6 @@
 import React from 'react';
 import {createStackNavigator} from '@react-navigation/stack';
-import {Profile} from '../screens'; // Adjust the import according to your file structure
+import {Profile} from '../screens'; 
 import {ROUTES} from '../constants';
 import EditProfile from '../screens/home/EditProfile';
 import { ProfileProvider } from '../screens/home/ProfileContext';

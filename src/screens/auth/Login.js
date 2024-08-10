@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, SafeAreaView, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, TextInput, SafeAreaView, TouchableOpacity, Alert } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
@@ -16,13 +16,48 @@ const Login = () => {
     auth.signInWithEmailAndPassword(email, password)
       .then(async (userCredential) => {
         const user = userCredential.user;
-        await AsyncStorage.setItem('userUid', user.uid);
-        console.log('UID saved:', user.uid); // Log UID
-        navigation.replace(ROUTES.HOME);
+
+        if (user.emailVerified) {
+          // Simpan UID pengguna ke AsyncStorage
+          await AsyncStorage.setItem('userUid', user.uid);
+          console.log('UID saved:', user.uid);
+
+          // Arahkan pengguna ke halaman utama
+          Alert.alert('Login berhasil!', 'Kamu berhasil masuk.', [
+            { text: 'OK', onPress: () => navigation.replace(ROUTES.HOME) },
+          ]);
+        } else {
+          // Tampilkan pesan jika email belum diverifikasi
+          Alert.alert(
+            'Email Belum Terverifikasi',
+            'Kamu perlu memverifikasi email terlebih dahulu. Silakan cek email kamu untuk link verifikasi.',
+            [
+              {
+                text: 'Kirim Ulang Email Verifikasi',
+                onPress: async () => {
+                  await user.sendEmailVerification();
+                  Alert.alert('Email Verifikasi Terkirim', 'Silakan cek email kamu untuk link verifikasi.');
+                },
+              },
+              {
+                text: 'OK',
+                onPress: () => auth.signOut(), // Logout jika tidak terverifikasi
+              },
+            ]
+          );
+        }
       })
       .catch(error => {
-        setError(error.message);
+        handleFirebaseError(error);
       });
+  };
+
+  const handleFirebaseError = (error) => {
+    if (error.code === 'auth/too-many-requests') {
+      Alert.alert('Terlalu Banyak Permintaan', 'Kami telah memblokir permintaan dari perangkat ini karena aktivitas yang tidak biasa. Coba lagi nanti.');
+    } else {
+      Alert.alert('Login Gagal', error.message, [{ text: 'OK' }]);
+    }
   };
 
   const handleRegister = () => {
@@ -57,11 +92,13 @@ const Login = () => {
               colors={[COLORS.gradientForm, COLORS.primary]}
               style={styles.linearGradient}
               start={{ y: 0.0, x: 0.0 }}
-              end={{ y: 1.0, x: 0.0 }}>
+              end={{ y: 1.0, x: 0.0 }}
+            >
               <TouchableOpacity
                 onPress={handleLogin}
                 activeOpacity={0.7}
-                style={styles.loginBtn}>
+                style={styles.loginBtn}
+              >
                 <Text style={styles.loginText}>Masuk</Text>
               </TouchableOpacity>
             </LinearGradient>
@@ -116,6 +153,7 @@ const styles = StyleSheet.create({
     marginVertical: 10,
     borderRadius: 5,
     height: 55,
+    width: '100%',
     paddingVertical: 0,
   },
   loginBtnWrapper: {
@@ -146,12 +184,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '400',
   },
-  forgotPassText: {
-    color: COLORS.primary,
-    textAlign: 'center',
-    fontWeight: 'bold',
-    marginTop: 15,
-  },
   footer: {
     position: 'absolute',
     bottom: 20,
@@ -175,8 +207,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 20,
   },
-  mr7: {
-    marginRight: 7,
+  error: {
+    color: 'red',
+    marginTop: 10,
+    textAlign: 'center',
   },
 });
 
