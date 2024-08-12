@@ -6,28 +6,23 @@ import { auth } from '../../../config';
 
 const Authentication = ({ navigation }) => {
   useEffect(() => {
-    const checkAuthStatus = async () => {
-      // Cek apakah UID pengguna disimpan di AsyncStorage
-      const storedUserUid = await AsyncStorage.getItem('userUid');
-      if (storedUserUid) {
-        navigation.replace(ROUTES.HOME);
-      } else {
-        // Jika tidak ada UID di AsyncStorage, periksa status autentikasi Firebase
-        const unsubscribe = auth.onAuthStateChanged(async (currentUser) => {
-          if (currentUser) {
-            await AsyncStorage.setItem('userUid', currentUser.uid);
-            navigation.replace(ROUTES.HOME);
-          } else {
-            navigation.replace('AuthenticationStack');
-          }
-        });
-
-        // Membersihkan listener saat komponen di-unmount
-        return () => unsubscribe();
+    const checkAuth = async () => {
+      try {
+        const token = await AsyncStorage.getItem('access_token');
+        if (token) {
+          navigation.replace('Home'); // Jika token ditemukan, arahkan ke BottomTabNavigator
+        } else {
+          navigation.replace('AuthenticationStack'); // Jika token tidak ditemukan, arahkan ke AuthenticationStack
+        }
+      } catch (error) {
+        console.error('Error checking token:', error);
+        navigation.replace('AuthenticationStack');
+      } finally {
+        setLoading(false);
       }
     };
 
-    checkAuthStatus();
+    checkAuth();
   }, [navigation]);
 
   return (

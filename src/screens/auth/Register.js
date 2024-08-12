@@ -4,6 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { auth, firestore, serverTimestamp } from '../../../config';
+import { register } from '../../../api';
 
 const Register = () => {
   const [email, setEmail] = useState('');
@@ -14,43 +15,19 @@ const Register = () => {
   const navigation = useNavigation();
 
   const handleRegister = async () => {
-    setError(''); // Clear previous errors
-
     try {
-      const userCredentialReg = await auth.createUserWithEmailAndPassword(email, password);
-      const user = userCredentialReg.user;
-      console.log('User created: ', user);
-
-      // Save user data to Firestore
-      await firestore.collection('users').doc(user.uid).set({
-        uid: user.uid,
-        email: user.email,
-        name: name,
-        photoURL: 'user.jpeg',
-        createdAt: serverTimestamp(),
-      });
-      console.log('User data saved to Firestore');
-
-      navigation.navigate("AuthenticationStack")
-
-      Alert.alert(
-        "Registration Successful",
-        "You have registered successfully.",
-        [
-          {
-            text: "OK",
-            onPress: () => navigation.navigate("AuthenticationStack")
-          }
-        ]
-      );
-    } catch (error) {
-      // Handle errors here
-      if (error.code === 'auth/email-already-in-use') {
-        setError('The email address is already in use by another account.');
+      const response = await register(name, email, password);
+      console.log('User created:', response); // Log data pengguna
+      Alert.alert('Success', 'Registration successful. Please log in.'); 
+      navigation.navigate(ROUTES.LOGIN); 
+    } catch (e) {
+      console.error('Registration failed', e);
+      if (e.response && e.response.data && e.response.data.detail === 'Email already registered') {
+        Alert.alert('Error', 'Email already in use'); // Alert jika email sudah ada
       } else {
-        setError(error.message);
+        Alert.alert('Error', 'Registration failed'); // Alert jika pendaftaran gagal
       }
-      console.error('Error creating user: ', error);
+      setError('Registration failed');
     }
   };
 

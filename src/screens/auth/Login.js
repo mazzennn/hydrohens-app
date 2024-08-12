@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, TextInput, SafeAreaView, TouchableOpacity } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { auth } from '../../../config';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { testConnection, login } from '../../../api';
 
 const Login = () => {
   const navigation = useNavigation();
@@ -12,17 +13,26 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const handleLogin = () => {
-    auth.signInWithEmailAndPassword(email, password)
-      .then(async (userCredential) => {
-        const user = userCredential.user;
-        await AsyncStorage.setItem('userUid', user.uid);
-        console.log('UID saved:', user.uid); // Log UID
-        navigation.replace(ROUTES.HOME);
-      })
-      .catch(error => {
-        setError(error.message);
-      });
+  useEffect(() => {
+    const checkConnection = async () => {
+      try {
+        await testConnection();
+        console.log('Backend is connected');
+      } catch (e) {
+        console.error('Failed to connect to backend');
+      }
+    };
+
+    checkConnection();
+  }, []);
+
+  const handleLogin = async () => {
+    try {
+      await login(email, password);
+      navigation.navigate('Home');
+    } catch (e) {
+      setError('Invalid credentials');
+    }
   };
 
   const handleRegister = () => {
