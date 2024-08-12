@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, TextInput, SafeAreaView, TouchableOpacity, Alert } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { auth } from '../../../config';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { testConnection, login } from '../../../api';
 
 const Login = () => {
   const navigation = useNavigation();
@@ -12,44 +13,26 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const handleLogin = () => {
-    auth.signInWithEmailAndPassword(email, password)
-      .then(async (userCredential) => {
-        const user = userCredential.user;
+  useEffect(() => {
+    const checkConnection = async () => {
+      try {
+        await testConnection();
+        console.log('Backend is connected');
+      } catch (e) {
+        console.error('Failed to connect to backend');
+      }
+    };
 
-        if (user.emailVerified) {
-          // Simpan UID pengguna ke AsyncStorage
-          await AsyncStorage.setItem('userUid', user.uid);
-          console.log('UID saved:', user.uid);
+    checkConnection();
+  }, []);
 
-          // Arahkan pengguna ke halaman utama
-          Alert.alert('Login berhasil!', 'Kamu berhasil masuk.', [
-            { text: 'OK', onPress: () => navigation.replace(ROUTES.HOME) },
-          ]);
-        } else {
-          // Tampilkan pesan jika email belum diverifikasi
-          Alert.alert(
-            'Email Belum Terverifikasi',
-            'Kamu perlu memverifikasi email terlebih dahulu. Silakan cek email kamu untuk link verifikasi.',
-            [
-              {
-                text: 'Kirim Ulang Email Verifikasi',
-                onPress: async () => {
-                  await user.sendEmailVerification();
-                  Alert.alert('Email Verifikasi Terkirim', 'Silakan cek email kamu untuk link verifikasi.');
-                },
-              },
-              {
-                text: 'OK',
-                onPress: () => auth.signOut(), // Logout jika tidak terverifikasi
-              },
-            ]
-          );
-        }
-      })
-      .catch(error => {
-        handleFirebaseError(error);
-      });
+  const handleLogin = async () => {
+    try {
+      await login(email, password);
+      navigation.navigate('Home');
+    } catch (e) {
+      setError('Invalid credentials');
+    }
   };
 
   const handleFirebaseError = (error) => {

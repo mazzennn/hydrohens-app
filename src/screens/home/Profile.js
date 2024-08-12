@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { auth, firestore } from '../../../config';
 import { ProfileContext } from './ProfileContext';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { fetchProtectedData } from '../../../api';
 
 const Profile = ({ navigation }) => {
   const [userData, setUserData] = useState(null);
@@ -12,49 +13,29 @@ const Profile = ({ navigation }) => {
   const [userUid, setUserUid] = useState('');
 
   useEffect(() => {
-    const fetchUserUid = async () => {
-      const storedUserUid = await AsyncStorage.getItem('userUid');
-      if (storedUserUid) {
-        setUserUid(storedUserUid);
-      }
-      setLoading(false);
-    };
-
-    fetchUserUid();
-  }, []);
-
-  useEffect(() => {
-    const fetchUserData = async () => {
+    const getData = async () => {
       try {
-        if (userUid) {
-          const userDoc = await firestore.collection('users').doc(userUid).get();
-          if (userDoc.exists) {
-            setUserData(userDoc.data());
-          } else {
-            console.log('No such document!');
-          }
-        } else {
-          console.log('No UID provided');
-        }
-      } catch (err) {
-        console.error('Error fetching user data:', err);
-        setError(err.message);
-      } finally {
+        const result = await fetchProtectedData();
+        console.log('User data:', result);
+        setUserData(result);
+        setLoading(false);
+      } catch (e) {
+        console.error('Failed to fetch data:', e);
+        setError('Failed to fetch data');
         setLoading(false);
       }
     };
 
-    fetchUserData();
-  }, [userUid]);
+    getData();
+  }, []);
   
   const handleLogout = async () => {
     try {
-      await auth.signOut();
-      await AsyncStorage.removeItem('user');
-      await AsyncStorage.removeItem('userUid');
-      navigation.replace('AuthenticationStack');
+      await AsyncStorage.removeItem('access_token');
+      navigation.replace('AuthenticationStack'); 
+      console.log('Logged out');
     } catch (error) {
-      console.error("Error logging out: ", error);
+      console.error('Logout failed', error);
     }
   };
 
@@ -88,7 +69,7 @@ const Profile = ({ navigation }) => {
               </View>
               <View style={styles.infoContainer}>
                 <Text style={styles.label}>UID</Text>
-                <Text style={styles.data}>{userData.uid}</Text>
+                <Text style={styles.data}>{userData.id}</Text>
               </View>
             </View>
           ) : (

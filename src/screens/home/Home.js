@@ -3,15 +3,71 @@ import { View, Text, ActivityIndicator, StyleSheet, SafeAreaView, ScrollView } f
 import Icon from 'react-native-vector-icons/Ionicons';
 import { COLORS } from '../../constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { io } from 'socket.io-client';
 import { db } from '../../../config';
 import { ref, onValue } from 'firebase/database';
+import { fetchProtectedData } from '../../../api';
 
 const Home = () => {
   const [data, setData] = useState(null);
-  const [latestData, setLatestData] = useState(null);
-  const [userUid, setUserUid] = useState('');
+  const [latestData, setLatestData] = useState({ pH: null, TDS: null, turbidity: null });
+  const [uid, setUid] = useState(null);
   const [loading, setLoading] = useState(true);
   const [location, setLocation] = useState('');
+  const [userData, setUserData] = useState('');
+
+  useEffect(() => {
+    const getData = async () => {
+      try {
+        const result = await fetchProtectedData();
+        console.log('User data:', result);
+        setUserData(result);
+        setUid(result.id); // Set UID setelah mendapatkan data pengguna
+        setLoading(false);
+      } catch (e) {
+        console.error('Failed to fetch data:', e);
+        setError('Failed to fetch data');
+        setLoading(false);
+      }
+    };
+
+    getData();
+  }, []);
+
+  useEffect(() => {
+    if (uid) { // Hanya terhubung jika UID sudah diinisialisasi
+      const ws = new WebSocket(`ws://192.168.18.27:8000/ws/${uid}`);
+
+      ws.onopen = () => {
+        console.log('Connected to WebSocket');
+      };
+
+      ws.onmessage = (event) => {
+        console.log('Message received:', event.data); 
+        try {
+          const receivedData = JSON.parse(event.data);
+          setLatestData(receivedData);
+        } catch (error) {
+          console.error('Failed to parse message:', error);
+        }
+      };
+
+      ws.onerror = (error) => {
+        console.error('WebSocket Error:', error);
+      };
+
+      ws.onclose = (event) => {
+        console.log('WebSocket connection closed:', event.reason);
+      };
+
+      return () => {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.close();
+        }
+      };
+    }
+  }, [uid]); // Hanya jalankan useEffect ini jika uid berubah
+
 
   useEffect(() => {
     fetch(
@@ -23,40 +79,11 @@ const Home = () => {
         if (res && res.name) {
           setLocation(res.name);
         }
+        setLoading(false); 
       })
       .catch((err) => console.log(err));
-  }, []);
-
-  useEffect(() => {
-    const fetchUserUid = async () => {
-      const storedUserUid = await AsyncStorage.getItem('userUid');
-      if (storedUserUid) {
-        setUserUid(storedUserUid);
-      }
       setLoading(false);
-    };
-
-    fetchUserUid();
   }, []);
-
-  useEffect(() => {
-    if (!userUid) return;
-
-    const startCountRef = ref(db, 'UsersData/' + userUid + '/readings/');
-    const unsubscribe = onValue(startCountRef, (snapshot) => {
-      const data = snapshot.val();
-      if (data) {
-        const keys = Object.keys(data);
-        const latestKey = keys[keys.length - 1];
-        const latestPost = { id: latestKey, ...data[latestKey] };
-        setLatestData(latestPost);
-      } else {
-        setLatestData(null);
-      }
-    });
-
-    return () => unsubscribe();
-  }, [userUid]);
 
   if (loading) {
     return (
@@ -91,13 +118,13 @@ const Home = () => {
             <View style={styles.circle}>
               <Text style={styles.circleText}>Tingkat pH</Text>
               <Text style={styles.circleValue}>
-                {latestData ? `${latestData.ph}` : '-'}
+              {latestData.pH !== null ? `${latestData.pH}` : '-'}
               </Text>
             </View>
             <View style={styles.circle}>
               <Text style={styles.circleText}>Total Dissolved Solids</Text>
               <Text style={styles.circleValue}>
-                {latestData ? `${latestData.tds}` : '-'}
+              {latestData.TDS !== null ? `${latestData.TDS}` : '-'}
               </Text>
             </View>
           </View>
@@ -114,12 +141,14 @@ const Home = () => {
           <View style={styles.row}>
             <View style={styles.circle}>
               <Text style={styles.circleText}>Turbidity</Text>
-              <Text style={styles.circleValue}> 30% </Text>
+              <Text style={styles.circleValue}> 
+              {latestData.temperature !== null ? `${latestData.turbidity}` : '-'}
+                 </Text>
             </View>
             <View style={styles.circle}>
               <Text style={styles.circleText}>Suhu</Text>
               <Text style={styles.circleValue}>
-                {latestData ? `${latestData.temperature}` : '-'}
+              {latestData.temperature !== null ? `${latestData.turbidity}` : '-'}
               </Text>
             </View>
           </View>

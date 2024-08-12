@@ -4,6 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { auth, firestore, serverTimestamp } from '../../../config';
+import { register } from '../../../api';
 
 const Register = () => {
   const [email, setEmail] = useState('');
@@ -13,37 +14,21 @@ const Register = () => {
 
   const navigation = useNavigation();
 
-  const handleRegister = () => {
-    setError(''); // Clear previous errors
-    auth.createUserWithEmailAndPassword(email, password)
-      .then(userCredential => {
-        // Signed up successfully
-        const user = userCredential.user;
-        console.log('User created: ', user);
-        // Update user profile with display name
-        user.updateProfile({
-          displayName: name
-        }).then(() => {
-          Alert.alert(
-            "Registration Successful",
-            "You have registered successfully.",
-            [
-              {
-                text: "OK",
-                onPress: () => navigation.navigate(ROUTES.LOGIN)
-              }
-            ]
-          );
-        });
-      })
-      .catch(error => {
-        // Handle errors here
-        if (error.code === 'auth/email-already-in-use') {
-          setError('The email address is already in use by another account.');
-        } else {
-          setError(error.message);
-        }
-      });
+  const handleRegister = async () => {
+    try {
+      const response = await register(name, email, password);
+      console.log('User created:', response); // Log data pengguna
+      Alert.alert('Success', 'Registration successful. Please log in.'); 
+      navigation.navigate(ROUTES.LOGIN); 
+    } catch (e) {
+      console.error('Registration failed', e);
+      if (e.response && e.response.data && e.response.data.detail === 'Email already registered') {
+        Alert.alert('Error', 'Email already in use'); // Alert jika email sudah ada
+      } else {
+        Alert.alert('Error', 'Registration failed'); // Alert jika pendaftaran gagal
+      }
+      setError('Registration failed');
+    }
   };
 
   return (
