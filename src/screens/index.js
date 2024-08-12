@@ -1,7 +1,7 @@
 export {default as Home} from './home/Home';
 export {default as Profile} from './home/Profile';
-export {default as Notifications} from './home/Notifications';
-export {default as Wallet} from './home/Wallet';
+export {default as History} from './home/History';
+export {default as Kontrol} from './home/Kontrol';
 
 // Auth Screens
 export {default as Login} from './auth/Login';

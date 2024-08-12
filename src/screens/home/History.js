@@ -1,6 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, View, FlatList, SafeAreaView } from 'react-native';
+import { StyleSheet, Text, View, FlatList, SafeAreaView, TouchableOpacity } from 'react-native';
 import { COLORS } from '../../constants';
+import { useNavigation } from '@react-navigation/native';
 
 // Data sensor yang akan ditampilkan
 const data = [
@@ -13,16 +14,23 @@ const data = [
 ];
 
 // Komponen item yang menampilkan data sensor
-const HistoryItem = ({ item }) => (
-  <View style={styles.itemContainer}>
-    <Text style={styles.sensorText}>{item.sensor}</Text>
-    <Text style={styles.valueText}>{item.value}</Text>
-    <Text style={styles.timestampText}>{item.timestamp}</Text>
-  </View>
-);
+const HistoryItem = ({ item }) => {
+  const navigation = useNavigation();
+
+  return (
+    <TouchableOpacity
+      style={styles.itemContainer}
+      onPress={() => navigation.navigate('DetailPage', { sensor: item.sensor })}
+    >
+      <Text style={styles.sensorText}>{item.sensor}</Text>
+      <Text style={styles.valueText}>{item.value}</Text>
+      <Text style={styles.timestampText}>{item.timestamp}</Text>
+    </TouchableOpacity>
+  );
+};
 
 // Komponen utama untuk menampilkan riwayat sensor
-const Notification = () => (
+const History = () => (
   <SafeAreaView style={styles.container}>
     <View style={styles.header}>
       <Text style={styles.headerText}>History</Text>
@@ -36,7 +44,7 @@ const Notification = () => (
   </SafeAreaView>
 );
 
-export default Notification;
+export default History;
 
 const styles = StyleSheet.create({
   container: {

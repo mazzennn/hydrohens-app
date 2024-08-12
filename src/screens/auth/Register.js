@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert} from 'react-native';
+import { SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
@@ -65,11 +65,13 @@ const Register = () => {
             colors={[COLORS.gradientForm, COLORS.primary]}
             style={styles.linearGradient}
             start={{ y: 0.0, x: 0.0 }}
-            end={{ y: 1.0, x: 0.0 }}>
+            end={{ y: 1.0, x: 0.0 }}
+          >
             <TouchableOpacity
               onPress={handleRegister}
               activeOpacity={0.7}
-              style={styles.loginBtn}>
+              style={styles.loginBtn}
+            >
               <Text style={styles.loginText}>Register</Text>
             </TouchableOpacity>
           </LinearGradient>

@@ -253,5 +253,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  dataContainer: {
+    flex: 1,
+    width: '90%',
+    backgroundColor: '#fff',
+    borderRadius: 15,
+    paddingVertical: 20,
+    paddingHorizontal: 15,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+    alignItems: 'center',
+    marginBottom: 100,
+    alignSelf: 'center', // Memastikan dataContainer berada di tengah horizontal
+  },
 });
 

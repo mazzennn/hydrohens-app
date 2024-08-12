@@ -5,10 +5,12 @@ export default {
   HOME: 'Home',
   HOME_TAB: 'Home Tab',
 
-  WALLET: 'Wallet',
+  CONTROL: 'Kontrol',
 
-  NOTIFICATIONS: 'Notifications',
+  HISTORY: 'History',
 
   PROFILE: 'Profile',
   PROFILE_SETTINGS: 'PROFILE Settings',
+
+  VERIFY_EMAIL : 'VerifyEmail',
 };

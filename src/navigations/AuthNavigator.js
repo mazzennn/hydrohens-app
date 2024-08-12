@@ -5,6 +5,7 @@ import { ROUTES } from '../constants';
 import BottomTabNavigator from './BottomTabNavigator';
 import Authentication from '../screens/auth/Authentication';
 
+
 const Stack = createStackNavigator();
 
 function AuthenticationStack() {
@@ -12,6 +13,7 @@ function AuthenticationStack() {
     <Stack.Navigator initialRouteName={ROUTES.LOGIN} screenOptions={{ headerShown: false }}>
       <Stack.Screen name={ROUTES.LOGIN} component={Login} />
       <Stack.Screen name={ROUTES.REGISTER} component={Register} options={{headerShown: true}}/>
+
     </Stack.Navigator>
   );
 }

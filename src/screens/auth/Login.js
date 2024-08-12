@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, TextInput, SafeAreaView, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, TextInput, SafeAreaView, TouchableOpacity, Alert } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
@@ -35,6 +35,14 @@ const Login = () => {
     }
   };
 
+  const handleFirebaseError = (error) => {
+    if (error.code === 'auth/too-many-requests') {
+      Alert.alert('Terlalu Banyak Permintaan', 'Kami telah memblokir permintaan dari perangkat ini karena aktivitas yang tidak biasa. Coba lagi nanti.');
+    } else {
+      Alert.alert('Login Gagal', error.message, [{ text: 'OK' }]);
+    }
+  };
+
   const handleRegister = () => {
     navigation.navigate(ROUTES.REGISTER);
   };
@@ -67,11 +75,13 @@ const Login = () => {
               colors={[COLORS.gradientForm, COLORS.primary]}
               style={styles.linearGradient}
               start={{ y: 0.0, x: 0.0 }}
-              end={{ y: 1.0, x: 0.0 }}>
+              end={{ y: 1.0, x: 0.0 }}
+            >
               <TouchableOpacity
                 onPress={handleLogin}
                 activeOpacity={0.7}
-                style={styles.loginBtn}>
+                style={styles.loginBtn}
+              >
                 <Text style={styles.loginText}>Masuk</Text>
               </TouchableOpacity>
             </LinearGradient>
@@ -126,6 +136,7 @@ const styles = StyleSheet.create({
     marginVertical: 10,
     borderRadius: 5,
     height: 55,
+    width: '100%',
     paddingVertical: 0,
   },
   loginBtnWrapper: {
@@ -156,12 +167,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '400',
   },
-  forgotPassText: {
-    color: COLORS.primary,
-    textAlign: 'center',
-    fontWeight: 'bold',
-    marginTop: 15,
-  },
   footer: {
     position: 'absolute',
     bottom: 20,
@@ -185,8 +190,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 20,
   },
-  mr7: {
-    marginRight: 7,
+  error: {
+    color: 'red',
+    marginTop: 10,
+    textAlign: 'center',
   },
 });
 

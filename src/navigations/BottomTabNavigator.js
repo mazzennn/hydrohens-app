@@ -2,11 +2,10 @@ import React from 'react';
 import { createMaterialBottomTabNavigator } from '@react-navigation/material-bottom-tabs';
 import {StyleSheet, Platform, TouchableOpacity, View, Image} from 'react-native';
 import {COLORS, ROUTES} from '../constants';
-import {Home, Activity, Notifications, Profile, Wallet} from '../screens';
+import { Home, Kontrol, History, Profile } from '../screens';
 import Icon from 'react-native-vector-icons/Ionicons';
 import ProfileNavigator from './ProfileNavigator';
-import CustomTabBarButton from '../components/CustomTabBarButton';
-import CustomTabBar from '../components/CustomTabBar';
+
 import {useNavigation} from '@react-navigation/native';
 
 const Tab = createMaterialBottomTabNavigator();
@@ -39,8 +38,8 @@ function BottomTabNavigator() {
         }}
       />
       <Tab.Screen
-        name={ROUTES.WALLET}
-        component={Wallet}
+        name={ROUTES.CONTROL}
+        component={Kontrol}
         options={{
           tabBarLabel: 'Kontrol',
           title: 'Kontrol',
@@ -50,8 +49,8 @@ function BottomTabNavigator() {
         }}
       />
       <Tab.Screen
-        name={ROUTES.NOTIFICATIONS}
-        component={Notifications}
+        name={ROUTES.HISTORY}
+        component={History}
         options={{
           tabBarLabel: 'History',
           title: 'History',
