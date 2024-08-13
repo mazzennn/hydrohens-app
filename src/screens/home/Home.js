@@ -46,6 +46,11 @@ const Home = () => {
         console.log('Message received:', event.data); 
         try {
           const receivedData = JSON.parse(event.data);
+
+              // Misalnya membulatkan quality ke angka terdekat
+          if (receivedData.quality !== null) {
+            receivedData.quality = Math.round(receivedData.quality);
+          }
           setLatestData(receivedData);
         } catch (error) {
           console.error('Failed to parse message:', error);
@@ -114,6 +119,9 @@ const Home = () => {
           ) : null}
         </View>
         <View style={styles.dataContainer}>
+        <Text style={styles.temperatureText}>
+              {latestData.quality !== null ? `${latestData.quality}` : '-'}
+              </Text>
           <View style={styles.row}>
             <View style={styles.circle}>
               <Text style={styles.circleText}>Tingkat pH</Text>
@@ -252,22 +260,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  dataContainer: {
-    flex: 1,
-    width: '90%',
-    backgroundColor: '#fff',
-    borderRadius: 15,
-    paddingVertical: 20,
-    paddingHorizontal: 15,
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    alignItems: 'center',
-    marginBottom: 100,
-    alignSelf: 'center', // Memastikan dataContainer berada di tengah horizontal
   },
 });
 
