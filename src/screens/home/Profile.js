@@ -2,7 +2,6 @@ import React, { useEffect, useState, useContext } from 'react';
 import { StyleSheet, Text, SafeAreaView, TouchableOpacity, ScrollView, Image, View, ActivityIndicator  } from 'react-native';
 import { COLORS, ROUTES } from '../../constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { auth, firestore } from '../../../config';
 import { ProfileContext } from './ProfileContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { fetchProtectedData } from '../../../api';
