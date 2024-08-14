@@ -3,10 +3,7 @@ import { View, Text, ActivityIndicator, StyleSheet, SafeAreaView, ScrollView } f
 import Icon from 'react-native-vector-icons/Ionicons';
 import { COLORS } from '../../constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { io } from 'socket.io-client';
-import { db } from '../../../config';
-import { ref, onValue } from 'firebase/database';
-import { fetchProtectedData } from '../../../api';
+import { fetchProtectedData, WS_BASE_URL } from '../../../api';
 
 const Home = () => {
   const [data, setData] = useState(null);
@@ -36,7 +33,7 @@ const Home = () => {
 
   useEffect(() => {
     if (uid) { // Hanya terhubung jika UID sudah diinisialisasi
-      const ws = new WebSocket(`ws://192.168.0.103:8000/ws/${uid}`);
+      const ws = new WebSocket(`${WS_BASE_URL}/ws/${uid}`);
 
       ws.onopen = () => {
         console.log('Connected to WebSocket');
