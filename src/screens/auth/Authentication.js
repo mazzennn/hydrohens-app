@@ -1,36 +1,58 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ROUTES } from '../../constants';
 import { auth } from '../../../config';
+import { API_URL } from '../../../api';
 
 const Authentication = ({ navigation }) => {
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     const checkAuth = async () => {
       try {
         const token = await AsyncStorage.getItem('access_token');
         if (token) {
-          navigation.replace('Home'); // Jika token ditemukan, arahkan ke BottomTabNavigator
+          // Optionally validate the token here if required
+          // For example, make a request to an endpoint to verify token validity
+          const response = await fetch(`${API_URL}/validate`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+            },
+          });
+
+          if (response.ok) {
+            navigation.replace('Home'); // Token valid, navigate to Home
+          } else {
+            Alert.alert("Session Expired", "Your session has expired. Please log in again.");
+            navigation.replace('AuthenticationStack'); // Token not valid, navigate to login
+          }
         } else {
-          navigation.replace('AuthenticationStack'); // Jika token tidak ditemukan, arahkan ke AuthenticationStack
+          navigation.replace('AuthenticationStack'); // No token, navigate to login
         }
       } catch (error) {
         console.error('Error checking token:', error);
-        navigation.replace('AuthenticationStack');
+        navigation.replace('AuthenticationStack'); // Error occurred, navigate to login
       } finally {
-        setLoading(false);
+        setLoading(false); // Always set loading to false after checking
       }
     };
 
     checkAuth();
   }, [navigation]);
 
-  return (
-    <View style={styles.container}>
-      <Text>Authenticating...</Text>
-      <ActivityIndicator size="large" color="#0000ff" />
-    </View>
-  );
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <Text>Authenticating...</Text>
+        <ActivityIndicator size="large" color="#0000ff" />
+      </View>
+    );
+  }
+
+  // Return null or some fallback UI if needed
+  return null;
 };
 
 const styles = StyleSheet.create({
