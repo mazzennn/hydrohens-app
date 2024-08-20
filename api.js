@@ -2,7 +2,7 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import qs from 'qs'; // Tambahkan ini
 
-const API_URL = 'http://192.168.18.27:8000';
+const API_URL = 'http://192.168.0.100:8000';
 
 export const login = async (email, password) => {
   try {
