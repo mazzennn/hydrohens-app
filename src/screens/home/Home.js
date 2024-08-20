@@ -33,7 +33,7 @@ const Home = () => {
 
   useEffect(() => {
     if (uid) { // Hanya terhubung jika UID sudah diinisialisasi
-      const ws = new WebSocket(`ws://192.168.0.100:8000/ws/${uid}`);
+      const ws = new WebSocket(`${WS_BASE_URL}/ws/${uid}`);
 
       ws.onopen = () => {
         console.log('Connected to WebSocket');
