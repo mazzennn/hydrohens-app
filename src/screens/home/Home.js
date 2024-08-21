@@ -1,17 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
+import { View, Text, ActivityIndicator, StyleSheet, SafeAreaView, ScrollView, Dimensions, Animated } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { COLORS } from '../../constants';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fetchProtectedData, WS_BASE_URL } from '../../../api';
+import { COLORS } from '../../constants'; // Pastikan ini adalah jalur yang benar
+import { fetchProtectedData, WS_BASE_URL } from '../../../api'; // Pastikan ini adalah jalur yang benar
+import LinearGradient from 'react-native-linear-gradient';
+
+const { width } = Dimensions.get('window');
 
 const Home = () => {
   const [data, setData] = useState(null);
-  const [latestData, setLatestData] = useState({ pH: null, TDS: null, turbidity: null });
+  const [latestData, setLatestData] = useState({ pH: null, TDS: null, turbidity: null, temperature: null });
   const [uid, setUid] = useState(null);
   const [loading, setLoading] = useState(true);
   const [location, setLocation] = useState('');
   const [userData, setUserData] = useState('');
+  
+  const fadeAnim = new Animated.Value(0);
 
   useEffect(() => {
     const getData = async () => {
@@ -19,11 +23,10 @@ const Home = () => {
         const result = await fetchProtectedData();
         console.log('User data:', result);
         setUserData(result);
-        setUid(result.id); // Set UID setelah mendapatkan data pengguna
+        setUid(result.id);
         setLoading(false);
       } catch (e) {
         console.error('Failed to fetch data:', e);
-        setError('Failed to fetch data');
         setLoading(false);
       }
     };
@@ -32,7 +35,7 @@ const Home = () => {
   }, []);
 
   useEffect(() => {
-    if (uid) { // Hanya terhubung jika UID sudah diinisialisasi
+    if (uid) {
       const ws = new WebSocket(`${WS_BASE_URL}/ws/${uid}`);
 
       ws.onopen = () => {
@@ -43,11 +46,6 @@ const Home = () => {
         console.log('Message received:', event.data); 
         try {
           const receivedData = JSON.parse(event.data);
-
-              // Misalnya membulatkan quality ke angka terdekat
-          if (receivedData.quality !== null) {
-            receivedData.quality = Math.round(receivedData.quality);
-          }
           setLatestData(receivedData);
         } catch (error) {
           console.error('Failed to parse message:', error);
@@ -68,44 +66,49 @@ const Home = () => {
         }
       };
     }
-  }, [uid]); // Hanya jalankan useEffect ini jika uid berubah
-
+  }, [uid]);
 
   useEffect(() => {
-    fetch(
-      'https://api.openweathermap.org/data/2.5/weather?lat=-6.99306000&lon=110.42083000&appid=db788e185319db384c185cd973bfbe16',
-    )
+    fetch('https://api.openweathermap.org/data/2.5/weather?lat=-6.99306000&lon=110.42083000&appid=db788e185319db384c185cd973bfbe16')
       .then((res) => res.json())
       .then((res) => {
         setData(res);
         if (res && res.name) {
           setLocation(res.name);
         }
-        setLoading(false); 
+        setLoading(false);
       })
       .catch((err) => console.log(err));
-      setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 1000,
+      useNativeDriver: true,
+    }).start();
   }, []);
 
   if (loading) {
     return (
       <View style={styles.loader}>
-        <ActivityIndicator size="large" color="#0000ff" />
+        <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
   }
 
   return (
     <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.headerText}>Monitoring</Text>
-        </View>
+      <View style={styles.headerContent}>
+        <Icon name="water" size={24} color="#FFFFFF" style={styles.headerIcon} />
+        <Text style={styles.headerText}>Monitoring</Text>
+      </View>
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.weatherContainer}>
           {data ? (
             <View style={styles.weatherInfoContainer}>
               <View style={styles.locationContainer}>
-                <Icon name="location-sharp" size={24} color="black" style={styles.icon} />
+                <Icon name="location-sharp" size={24} color="white" style={styles.icon} />
                 <Text style={styles.locationText}>{location}</Text>
               </View>
               <Text style={styles.temperatureText}>
@@ -116,44 +119,44 @@ const Home = () => {
           ) : null}
         </View>
         <View style={styles.dataContainer}>
-        <Text style={styles.temperatureText}>
-              {latestData.quality !== null ? `${latestData.quality}` : '-'}
-              </Text>
+          <Text style={styles.latestQuality}>
+            {latestData.quality !== null ? `Quality: ${latestData.quality}` : 'Quality: -'}
+          </Text>
           <View style={styles.row}>
-            <View style={styles.circle}>
-              <Text style={styles.circleText}>Tingkat pH</Text>
-              <Text style={styles.circleValue}>
-              {latestData.pH !== null ? `${latestData.pH}` : '-'}
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Tingkat pH</Text>
+              <Text style={styles.cardValue}>
+                {latestData.pH !== null ? `${latestData.pH}` : '-'}
               </Text>
             </View>
-            <View style={styles.circle}>
-              <Text style={styles.circleText}>Total Dissolved Solids</Text>
-              <Text style={styles.circleValue}>
-              {latestData.TDS !== null ? `${latestData.TDS}` : '-'}
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Total Dissolved Solids</Text>
+              <Text style={styles.cardValue}>
+                {latestData.TDS !== null ? `${latestData.TDS}` : '-'}
               </Text>
             </View>
           </View>
           <View style={styles.row}>
-            <View style={styles.circle}>
-              <Text style={styles.circleText}>Water Flow</Text>
-              <Text style={styles.circleValue}> 30 % </Text>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Water Flow</Text>
+              <Text style={styles.cardValue}>30 %</Text>
             </View>
-            <View style={styles.circle}>
-              <Text style={styles.circleText}>Ketinggian Air</Text>
-              <Text style={styles.circleValue}> 30 % </Text>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Ketinggian Air</Text>
+              <Text style={styles.cardValue}>30 %</Text>
             </View>
           </View>
           <View style={styles.row}>
-            <View style={styles.circle}>
-              <Text style={styles.circleText}>Turbidity</Text>
-              <Text style={styles.circleValue}> 
-              {latestData.temperature !== null ? `${latestData.turbidity}` : '-'}
-                 </Text>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Turbidity</Text>
+              <Text style={styles.cardValue}>
+                {latestData.turbidity !== null ? `${latestData.turbidity}` : '-'}
+              </Text>
             </View>
-            <View style={styles.circle}>
-              <Text style={styles.circleText}>Suhu</Text>
-              <Text style={styles.circleValue}>
-              {latestData.temperature !== null ? `${latestData.turbidity}` : '-'}
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Suhu</Text>
+              <Text style={styles.cardValue}>
+                {latestData.temperature !== null ? `${latestData.temperature}` : '-'}
               </Text>
             </View>
           </View>
@@ -168,34 +171,42 @@ export default Home;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#f5f5f5',
   },
   scrollContainer: {
     flexGrow: 1,
     padding: 16,
   },
   header: {
-    flexDirection: 'row',
+    paddingVertical: 20,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#0072FF',
+    borderRadius: 10,
+    marginTop: 10,
+    width: '100%',
+    elevation: 4,
+    color: '#004d40',
+    backgroundColor: "'#004d40'"
+  },
+  gradient: {
+    flex: 1,
+    borderRadius: 20,
+    width: '100%',
+    justifyContent: 'center',
     alignItems: 'center',
-    padding: 10,
-    backgroundColor: COLORS.primary,
-    shadowColor: '#000', // Warna bayangan
-    shadowOffset: { width: 0, height: 4 }, // Jarak bayangan
-    shadowOpacity: 0.3, // Opacity bayangan
-    shadowRadius: 8, // Radius bayangan
-    elevation: 8, // Elevation untuk Android
   },
   headerText: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: COLORS.white,
-    flex: 1,
-    textAlign: 'flex-start',
-    marginHorizontal: 5,
+    color: '#FFFFFF',
+    textAlign: 'center',
+    fontFamily: 'Roboto-Bold',
   },
   weatherContainer: {
+    justifyContent: 'center',
     alignItems: 'center',
-    marginVertical: 20,
+    marginVertical: 10,
   },
   weatherInfoContainer: {
     flexDirection: 'row',
@@ -209,23 +220,26 @@ const styles = StyleSheet.create({
   },
   locationText: {
     fontSize: 20,
-    color: 'black',
+    color: COLORS.primary,
   },
   icon: {
     marginRight: 8,
+    color: COLORS.primary,
   },
   temperatureText: {
-    color: 'black',
-    fontSize: 20,
+    color: COLORS.primary,
+    fontSize: 28,
+    fontWeight: 'bold',
     marginVertical: 10,
   },
   weatherMainText: {
-    fontSize: 20,
-    color: 'black',
+    fontSize: 22,
+    color: COLORS.primary,
   },
   dataContainer: {
     justifyContent: 'center',
     alignItems: 'center',
+    marginVertical: 10,
   },
   row: {
     flexDirection: 'row',
@@ -233,25 +247,47 @@ const styles = StyleSheet.create({
     width: '100%',
     marginBottom: 15,
   },
-  circle: {
-    width: 130,
-    height: 130,
-    backgroundColor: '#25283d',
-    borderRadius: 65, // Setengah dari width dan height
-    justifyContent: 'center',
+  card: {
+    width: width * 0.4,
+    backgroundColor: '#004d40',
+    borderRadius: 10,
+    padding: 16,
     alignItems: 'center',
-    padding: 10,
+    marginHorizontal: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  circleText: {
-    fontSize: 15,
+  cardTitle: {
+    fontSize: 16,
     color: 'white',
     textAlign: 'center',
   },
-  circleValue: {
-    fontSize: 20,
+  cardValue: {
+    fontSize: 26,
     color: 'white',
-    textAlign: 'center',
+    fontWeight: 'bold',
     marginTop: 10,
+  },
+  latestQuality: {
+    alignItems: 'center',
+    justifyContent: 'center', 
+    marginVertical: 20,
+    backgroundColor: '#004d40',
+    borderRadius: 10,
+    padding: 20, 
+    marginHorizontal: 10, 
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
+    width: '90%', 
+    textAlign: 'center', 
+    color: COLORS.white,
+    fontSize: 20,
   },
   loader: {
     flex: 1,
@@ -259,4 +295,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 });
+
 
