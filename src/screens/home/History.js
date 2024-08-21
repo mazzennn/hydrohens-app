@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View, FlatList, SafeAreaView, TouchableOpacity } from 'react-native';
 import { COLORS } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
+import SensorGraph from './SensorGraph';
 
 // Data sensor yang akan ditampilkan
 const data = [
@@ -35,6 +36,7 @@ const History = () => (
     <View style={styles.header}>
       <Text style={styles.headerText}>History</Text>
     </View>
+    <SensorGraph/>
     <FlatList
       data={data}
       renderItem={({ item }) => <HistoryItem item={item} />}

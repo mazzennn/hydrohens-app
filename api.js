@@ -2,8 +2,8 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import qs from 'qs'; // Tambahkan ini
 
-const API_URL = 'http://192.168.100.89:8000';
-const WS_BASE_URL = 'ws://192.168.100.89:8000';
+const API_URL = 'http://192.168.18.27:8000';
+const WS_BASE_URL = 'ws://192.168.18.27:8000';
 
 export { API_URL, WS_BASE_URL };
 
@@ -67,5 +67,14 @@ export const fetchSwitchStatus = async (uid) => {
   } catch (error) {
     console.error('Failed to fetch switch status:', error);
     throw error; // Re-throw error to handle it in the calling component
+  }
+};
+
+export const fetchSensorData = async (uid, setData) => {
+  try {
+      const response = await axios.get(`${API_URL}/sensor-data?uid=${uid}&days=7`);
+      setData(response.data.data);
+  } catch (error) {
+      console.error('Error fetching sensor data:', error);
   }
 };
