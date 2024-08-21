@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, StyleSheet, Alert, TouchableOpacity, Text, Button } from 'react-native';
+import { View, StyleSheet, Alert, TouchableOpacity, Text, ActivityIndicator, Animated } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { COLORS } from '../../constants';
-import { fetchProtectedData, WS_BASE_URL } from '../../../api';
+import { fetchProtectedData, WS_BASE_URL, fetchSwitchStatus } from '../../../api';
 
 const Kontrol = () => {
   const [uid, setUid] = useState(null);
@@ -10,6 +10,8 @@ const Kontrol = () => {
   const [switchState, setSwitchState] = useState({});
   const wsRef = useRef(null);
   const reconnectAttemptsRef = useRef(0); // Counter for reconnect attempts
+  const [loadingSwitch, setLoadingSwitch] = useState(null);
+  const scaleAnim = useRef(new Animated.Value(1)).current;
 
   // Fetch user data and set UID
   useEffect(() => {
@@ -27,68 +29,105 @@ const Kontrol = () => {
       getData();
   }, []);
 
+  useEffect(() => {
+    if (uid) {
+      fetchSwitchStatus(uid)
+        .then((data) => setSwitchState(data)) // Data langsung berisi status switch
+        .catch((error) => setError('Failed to fetch switch status'));
+    }
+  }, [uid]);
+
   // WebSocket connection logic
   useEffect(() => {
-      const connectWebSocket = () => {
-          if (!uid) return;
+    const connectWebSocket = () => {
+        if (!uid) return;
 
-          const ws = new WebSocket(`${WS_BASE_URL}/ws/control/${uid}`);
-          wsRef.current = ws;
+        // Ensure only one WebSocket connection at a time
+        if (wsRef.current) {
+            wsRef.current.close();
+        }
 
-          ws.onopen = () => {
-              console.log('WebSocket connected');
-          };
+        const ws = new WebSocket(`${WS_BASE_URL}/ws/control/${uid}`);
+        wsRef.current = ws;
 
-          ws.onmessage = (event) => {
-              console.log('Message received:', event.data);
-              try {
-                  const receivedData = JSON.parse(event.data);
-                  if (receivedData.switchState) {
-                      setSwitchState(receivedData.switchState); // Update state from MongoDB
-                  }
-              } catch (error) {
-                  console.error('Failed to parse message:', error);
-                  console.log('Received non-JSON message:', event.data); // Logging pesan non-JSON
-              }
-          };
+        ws.onopen = () => {
+            console.log('WebSocket connected');
+        };
 
-          ws.onerror = (error) => {
-              console.error('WebSocket error:', error);
-          };
+        ws.onmessage = (event) => {
+            console.log('Message received:', event.data);
+            try {
+                const receivedData = JSON.parse(event.data);
+                if (receivedData.switchState) {
+                    setSwitchState(receivedData.switchState);
+                }
+            } catch (error) {
+                console.error('Failed to parse message:', error);
+                console.log('Received non-JSON message:', event.data);
+            }
+        };
 
-          ws.onclose = (event) => {
+        ws.onerror = (error) => {
+            console.error('WebSocket error:', error);
+        };
+
+        ws.onclose = (event) => {
             console.log('WebSocket closed, reconnecting...', event.reason);
             setTimeout(connectWebSocket, 3000);  // Reconnect after 3 seconds
-          };
-      };
+        };
+    };
 
-      if (uid) {
-          connectWebSocket();
-      }
+    if (uid) {
+        connectWebSocket();
+    }
 
-      return () => {
-          if (wsRef.current) {
-              wsRef.current.close();
-          }
-      };
-  }, [uid]);
+    return () => {
+        if (wsRef.current) {
+            wsRef.current.close();
+            wsRef.current = null;
+        }
+    };
+}, [uid]);
+
 
   // Handle switch state changes and send updates via WebSocket
   const handleSwitchChange = (switchName) => {
-      setSwitchState((prevState) => {
-          const newState = { ...prevState, [switchName]: !prevState[switchName] };
-          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-              const message = {
-                  uid: uid, // Include the uid in the message
-                  ...newState,
-              };
-              wsRef.current.send(JSON.stringify(message));
-              Alert.alert(`Pemberian Air Minum Pada ${switchName} Berhasil`);
-          }
-          return newState;
-      });
+    setLoadingSwitch(switchName); // Set loading state for the switch
+
+    // Start scale animation
+    Animated.spring(scaleAnim, {
+      toValue: 1.2,
+      friction: 2,
+      tension: 40,
+      useNativeDriver: true,
+    }).start(() => {
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        friction: 2,
+        tension: 40,
+        useNativeDriver: true,
+      }).start();
+    });
+
+    setSwitchState((prevState) => {
+      const newState = { ...prevState, [switchName]: !prevState[switchName] };
+      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+        const message = { uid, ...newState };
+        wsRef.current.send(JSON.stringify(message));
+      }
+      // Reset loading state after 3 seconds
+      setTimeout(() => setLoadingSwitch(null), 3000);
+      return newState;
+    });
+
+    // Show alert for 3 seconds
+    Alert.alert(
+      "Switch Updated",
+      `Switch ${switchName.replace('switch', '')} is now ${!switchState[switchName] ? 'On' : 'Off'}`,
+      [{ text: "OK", onPress: () => console.log("Alert closed") }],
+      { cancelable: false }
+    );
   };
-  
 
   return (
     <View style={styles.container}>
@@ -96,105 +135,99 @@ const Kontrol = () => {
         <Text style={styles.headerTitle}>Kontrol</Text>
       </View>
 
-      <View style={styles.container}>
-        <View style={styles.switchContainer}>
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => handleSwitchChange('switch1')
-          }
-        >
-          <Icon name="tint" size={28} color="#fff" />
-          <Text style={styles.buttonText}>{`Switch 1 is ${switchState.switch1 ? 'On' : 'Off'}`}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => handleSwitchChange('switch2')}
-        >
-          <Icon name="tint" size={28} color="#fff" />
-          <Text style={styles.buttonText}>{`Switch 2 is ${switchState.switch2 ? 'On' : 'Off'}`}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => handleSwitchChange('switch3')}
-        >
-          <Icon name="tint" size={28} color="#fff" />
-          <Text style={styles.buttonText}>{`Switch 3 is ${switchState.switch3 ? 'On' : 'Off'}`}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => handleSwitchChange('switch4')}
-        >
-          <Icon name="tint" size={28} color="#fff" />
-          <Text style={styles.buttonText}>{`Switch 4 is ${switchState.switch4 ? 'On' : 'Off'}`}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => handleSwitchChange('switch5')}
-        >
-          <Icon name="tint" size={28} color="#fff" />
-          <Text style={styles.buttonText}>{`Switch 5 is ${switchState.switch5 ? 'On' : 'Off'}`}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => handleSwitchChange('switch6')}
-        >
-          <Icon name="tint" size={28} color="#fff" />
-          <Text style={styles.buttonText}>{`Switch 6 is ${switchState.switch6 ? 'On' : 'Off'}`}</Text>
-        </TouchableOpacity>
-        </View>
+      <View style={styles.switchContainer}>
+        {['switch1', 'switch2', 'switch3', 'switch4', 'switch5', 'switch6'].map((switchName) => (
+          <Animated.View
+            key={switchName}
+            style={[
+              styles.buttonContainer,
+              {
+                transform: [{ scale: loadingSwitch === switchName ? scaleAnim : 1 }]
+              }
+            ]}
+          >
+            <TouchableOpacity
+              style={[
+                styles.button,
+                switchState[switchName] ? styles.buttonOn : styles.buttonOff,
+                loadingSwitch === switchName && styles.buttonLoading
+              ]}
+              onPress={() => handleSwitchChange(switchName)}
+              disabled={loadingSwitch === switchName} // Disable button while loading
+            >
+              <Icon name="tint" size={28} color="#fff" />
+              <View style={styles.buttonTextContainer}>
+                <Text style={styles.buttonText}>
+                  {`Switch ${switchName.replace('switch', '')}`}
+                </Text>
+                <Text style={styles.switchStatus}>
+                  {switchState[switchName] ? 'On' : 'Off'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </Animated.View>
+        ))}
       </View>
     </View>
-
-    
   );
 };
-
-export default Kontrol;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5', // Latar belakang yang lembut
+    backgroundColor: '#f5f5f5',
   },
   header: {
     paddingVertical: 20,
     paddingHorizontal: 15,
     backgroundColor: COLORS.primary, // Warna latar belakang header
     alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.grey, // Garis bawah header
   },
   headerTitle: {
     color: '#fff',
     fontSize: 24,
     fontWeight: 'bold',
   },
-  buttonContainer: {
+  switchContainer: {
     flex: 1,
-    width: '90%',
-    alignSelf: 'center', // Memastikan tombol berada di tengah horizontal
-    marginTop: 20, // Jarak antara header dan tombol
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-around',
+    padding: 10,
+  },
+  buttonContainer: {
+    width: '45%',
+    margin: '2.5%',
+    aspectRatio: 1, // Ensures square buttons
+    borderRadius: 10,
   },
   button: {
-    flexDirection: 'row',
+    flex: 1,
+    flexDirection: 'column',
     alignItems: 'center',
-    backgroundColor: COLORS.primary, // Warna tombol konsisten dengan header
-    paddingHorizontal: 20, // Menambah padding horizontal
-    paddingVertical: 16, // Menambah padding vertical
-    borderRadius: 12, // Membuat tombol lebih bulat
-    marginVertical: 12, // Menambah jarak antar tombol
-    width: '100%',
-    justifyContent: 'center', // Menjaga teks tombol berada di tengah
+    justifyContent: 'center',
+    borderRadius: 10,
+    backgroundColor: 'gray', // Default background color
+  },
+  buttonOn: {
+    backgroundColor: 'green',
+  },
+  buttonOff: {
+    backgroundColor: 'red',
+  },
+  buttonTextContainer: {
+    alignItems: 'center',
   },
   buttonText: {
     color: '#fff',
-    marginLeft: 15,
-    fontSize: 20, // Memperbesar ukuran font
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  switchStatus: {
+    color: '#fff',
+    fontSize: 50, // Larger font size for status
     fontWeight: 'bold',
   },
 });
+
+export default Kontrol;
