@@ -3,7 +3,6 @@ import { StyleSheet, Text, SafeAreaView, TouchableOpacity, ScrollView, Image, Vi
 import { COLORS, ROUTES } from '../../constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ProfileContext } from './ProfileContext';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { fetchProtectedData } from '../../../api';
 
 const Profile = ({ navigation }) => {

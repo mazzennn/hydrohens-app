@@ -1,73 +1,62 @@
-// src/screens/DetailPage.js
-
 import React from 'react';
-import { View, Text, StyleSheet, Dimensions, ScrollView } from 'react-native';
-import { LineChart } from 'react-native-chart-kit';
+import { StyleSheet, Text, View, SafeAreaView } from 'react-native';
+import { COLORS } from '../../constants';
+import { useRoute } from '@react-navigation/native';
+import LinearGradient from 'react-native-linear-gradient';
 
 const DetailPage = ({ route }) => {
-  const { sensor } = route.params; // Menerima parameter dari navigasi
+  // Ambil parameter dari rute
+  const { sensor } = route.params;
 
-  // Tentukan data grafik berdasarkan sensor yang dipilih
-  const getSensorData = (sensor) => {
-    switch (sensor) {
-      case 'TDS':
-        return [150, 145, 160, 158, 170, 175];
-      case 'Suhu':
-        return [25, 24.5, 24, 25.5, 26, 26.5];
-      case 'pH':
-        return [7.0, 7.1, 7.2, 7.0, 6.9, 7.0];
-      case 'Turbidity':
-        return [3, 3.2, 3.1, 3.0, 2.9, 2.8];
-      case 'Water Flow':
-        return [12, 13, 11, 14, 12, 13];
-      case 'Water Level':
-        return [2.5, 2.4, 2.6, 2.5, 2.7, 2.6];
-      default:
-        return [0];
-    }
+  // Mock data untuk menampilkan informasi tambahan berdasarkan sensor yang dipilih
+  const sensorDetails = {
+    TDS: {
+      description: 'Total Dissolved Solids (TDS) mengukur jumlah padatan terlarut dalam air.',
+      optimalRange: '150-300 ppm',
+    },
+    Suhu: {
+      description: 'Suhu mengukur temperatur air.',
+      optimalRange: '20-30°C',
+    },
+    pH: {
+      description: 'pH mengukur tingkat keasaman air.',
+      optimalRange: '6.5-8.5',
+    },
+    Turbidity: {
+      description: 'Turbidity mengukur kekeruhan air.',
+      optimalRange: '0-5 NTU',
+    },
+    'Water Flow': {
+      description: 'Water Flow mengukur laju aliran air.',
+      optimalRange: '10-20 L/min',
+    },
+    'Water Level': {
+      description: 'Water Level mengukur ketinggian air di dalam tangki atau sungai.',
+      optimalRange: '2-4 m',
+    },
   };
 
-  const sensorData = {
-    labels: ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00'],
-    datasets: [
-      {
-        data: getSensorData(sensor),
-        strokeWidth: 2,
-        color: () => `rgba(134, 65, 244, 1)`,
-      },
-    ],
+  const detail = sensorDetails[sensor] || {
+    description: 'Data tidak tersedia untuk sensor ini.',
+    optimalRange: '-',
   };
 
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.title}>{sensor} Detail</Text>
-      <Text style={styles.detail}>Berikut adalah grafik dari sensor {sensor} berdasarkan riwayat data:</Text>
-      <LineChart
-        data={sensorData}
-        width={Dimensions.get('window').width - 40}
-        height={220}
-        chartConfig={{
-          backgroundColor: '#e26a00',
-          backgroundGradientFrom: '#fb8c00',
-          backgroundGradientTo: '#ffa726',
-          decimalPlaces: 2,
-          color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
-          labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
-          style: {
-            borderRadius: 16,
-          },
-          propsForDots: {
-            r: '6',
-            strokeWidth: '2',
-            stroke: '#ffa726',
-          },
-        }}
-        style={{
-          marginVertical: 8,
-          borderRadius: 16,
-        }}
-      />
-    </ScrollView>
+    <SafeAreaView style={styles.container}>
+      <LinearGradient
+        colors={['#0072FF', '#00C6FF']}
+        style={styles.headerGradient}
+      >
+        <Text style={styles.headerText}>{sensor} Detail</Text>
+      </LinearGradient>
+      <View style={styles.content}>
+        <Text style={styles.sensorName}>{sensor}</Text>
+        <Text style={styles.sensorDescription}>{detail.description}</Text>
+        <Text style={styles.sensorOptimalRange}>
+          Optimal Range: {detail.optimalRange}
+        </Text>
+      </View>
+    </SafeAreaView>
   );
 };
 
@@ -76,19 +65,41 @@ export default DetailPage;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
-    backgroundColor: '#fff',
+    backgroundColor: '#f5f5f5',
   },
-  title: {
+  headerGradient: {
+    paddingVertical: 20,
+    paddingHorizontal: 16,
+    borderBottomLeftRadius: 15,
+    borderBottomRightRadius: 15,
+    elevation: 5,
+  },
+  headerText: {
     fontSize: 28,
     fontWeight: 'bold',
-    marginBottom: 20,
+    color: '#FFFFFF',
     textAlign: 'center',
   },
-  detail: {
+  content: {
+    padding: 20,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    margin: 20,
+    elevation: 4,
+  },
+  sensorName: {
+    fontSize: 26,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginBottom: 15,
+  },
+  sensorDescription: {
     fontSize: 18,
-    color: '#555',
-    marginBottom: 20,
-    textAlign: 'center',
+    color: COLORS.grey,
+    marginBottom: 10,
+  },
+  sensorOptimalRange: {
+    fontSize: 18,
+    color: COLORS.secondary,
   },
 });

@@ -1,16 +1,19 @@
 import React from 'react';
 import { StyleSheet, Text, View, FlatList, SafeAreaView, TouchableOpacity } from 'react-native';
-import { COLORS } from '../../constants';
+import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
+import LinearGradient from 'react-native-linear-gradient';
+import Icon from 'react-native-vector-icons/FontAwesome';
+
 
 // Data sensor yang akan ditampilkan
 const data = [
-  { id: '1', sensor: 'TDS', value: '150 ppm', timestamp: '2024-08-07 10:00' },
-  { id: '2', sensor: 'Suhu', value: '25°C', timestamp: '2024-08-07 10:00' },
-  { id: '3', sensor: 'pH', value: '7.0', timestamp: '2024-08-07 10:00' },
-  { id: '4', sensor: 'Turbidity', value: '3 NTU', timestamp: '2024-08-07 10:00' },
-  { id: '5', sensor: 'Water Flow', value: '12 L/min', timestamp: '2024-08-07 10:00' },
-  { id: '6', sensor: 'Water Level', value: '2.5 m', timestamp: '2024-08-07 10:00' },
+  { id: '1', sensor: 'TDS', value: 'Klik untuk melihat Detail Nilai' },
+  { id: '2', sensor: 'Suhu', value: 'Klik untuk melihat Detail Nilai' },
+  { id: '3', sensor: 'pH', value: 'Klik untuk melihat Detail Nilai'},
+  { id: '4', sensor: 'Turbidity', value: 'Klik untuk melihat Detail Nilai'},
+  { id: '5', sensor: 'Water Flow', value: 'Klik untuk melihat Detail Nilai'},
+  { id: '6', sensor: 'Water Level', value: 'Klik untuk melihat Detail Nilai'},
 ];
 
 // Komponen item yang menampilkan data sensor
@@ -24,17 +27,22 @@ const HistoryItem = ({ item }) => {
     >
       <Text style={styles.sensorText}>{item.sensor}</Text>
       <Text style={styles.valueText}>{item.value}</Text>
-      <Text style={styles.timestampText}>{item.timestamp}</Text>
     </TouchableOpacity>
   );
 };
 
-// Komponen utama untuk menampilkan riwayat sensor
+
 const History = () => (
   <SafeAreaView style={styles.container}>
-    <View style={styles.header}>
-      <Text style={styles.headerText}>History</Text>
-    </View>
+    <LinearGradient
+      colors={['#0072FF', '#00C6FF']}
+      style={styles.headerGradient}
+    >
+      <View style={styles.headerContent}>
+        <Icon name="history" size={30} color="#FFFFFF" style={styles.headerIcon} />
+        <Text style={styles.headerText}>History</Text>
+      </View>
+    </LinearGradient>
     <FlatList
       data={data}
       renderItem={({ item }) => <HistoryItem item={item} />}
@@ -49,32 +57,34 @@ export default History;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.white,
+    backgroundColor: '#f5f5f5', // Warna latar belakang lembut yang sama dengan halaman Home
   },
-  header: {
+  headerGradient: {
+    paddingVertical: 20,
+    paddingHorizontal: 16,
+    borderBottomLeftRadius: 15,
+    borderBottomRightRadius: 15,
+    elevation: 5,
+  },
+  headerContent: {
     flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
-    padding: 10,
-    backgroundColor: COLORS.primary,
-    shadowColor: '#000', // Warna bayangan
-    shadowOffset: { width: 0, height: 4 }, // Jarak bayangan
-    shadowOpacity: 0.3, // Opacity bayangan
-    shadowRadius: 8, // Radius bayangan
-    elevation: 8, // Elevation untuk Android
+  },
+  headerIcon: {
+    marginRight: 10,
   },
   headerText: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: COLORS.white,
-    flex: 1,
-    textAlign: 'flex-start',
-    marginHorizontal: 5,
+    color: '#FFFFFF',
+    textAlign: 'center',
   },
   contentContainer: {
     paddingBottom: 100, // Ruang ekstra di bawah untuk menghindari overlap dengan BottomTabNavigator
   },
   itemContainer: {
-    backgroundColor: COLORS.white,
+    backgroundColor: '#fff',
     padding: 24,
     borderRadius: 12,
     marginVertical: 12,

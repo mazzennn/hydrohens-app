@@ -99,10 +99,16 @@ const Home = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.headerContent}>
-        <Icon name="water" size={24} color="#FFFFFF" style={styles.headerIcon} />
-        <Text style={styles.headerText}>Monitoring</Text>
-      </View>
+      <LinearGradient
+        colors={['#0072FF', '#00C6FF']}
+        style={styles.headerGradient}
+      >
+        <View style={styles.headerContent}>
+          <Icon name="water" size={30} color="#FFFFFF" style={styles.headerIcon} />
+          <Text style={styles.headerText}>Monitoring</Text>
+        </View>
+      </LinearGradient>
+      
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.weatherContainer}>
           {data ? (
@@ -173,26 +179,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f5f5f5',
   },
-  scrollContainer: {
-    flexGrow: 1,
-    padding: 16,
-  },
-  header: {
+  headerGradient: {
     paddingVertical: 20,
     paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#0072FF',
-    borderRadius: 10,
-    marginTop: 10,
-    width: '100%',
-    elevation: 4,
-    color: '#004d40',
-    backgroundColor: "'#004d40'"
+    borderBottomLeftRadius: 15,
+    borderBottomRightRadius: 15,
+    elevation: 5,
   },
-  gradient: {
-    flex: 1,
-    borderRadius: 20,
-    width: '100%',
+  headerContent: {
+    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -201,7 +196,11 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#FFFFFF',
     textAlign: 'center',
-    fontFamily: 'Roboto-Bold',
+    marginLeft: 10,
+  },
+  scrollContainer: {
+    flexGrow: 1,
+    padding: 16,
   },
   weatherContainer: {
     justifyContent: 'center',
@@ -284,10 +283,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 4,
-    width: '90%', 
-    textAlign: 'center', 
-    color: COLORS.white,
-    fontSize: 20,
+    fontSize: 18,
+    color: 'white'
   },
   loader: {
     flex: 1,
@@ -295,5 +292,3 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 });
-
-
