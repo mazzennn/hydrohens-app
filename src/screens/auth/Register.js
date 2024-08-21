@@ -9,20 +9,27 @@ const Register = () => {
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
 
   const navigation = useNavigation();
 
   const handleRegister = async () => {
+    if (password !== confirmPassword) {
+      Alert.alert('Error', 'Passwords Tidak Sesuai');
+      setError('Passwords do not match');
+      return;
+    }
+
     try {
-      const response = await register(name, email, password);
-      Alert.alert('Success', 'Registration successful. Please log in.');
+      await register(name, email, password);
+      Alert.alert('Success', 'Pendaftaran Akun Berhasil. Silakan login.');
       navigation.navigate(ROUTES.LOGIN);
     } catch (e) {
       if (e.response && e.response.data && e.response.data.detail === 'Email already registered') {
-        Alert.alert('Error', 'Email already in use');
+        Alert.alert('Error', 'Email sudah digunakan');
       } else {
-        Alert.alert('Error', 'Registration failed');
+        Alert.alert('Error', 'Pendaftaran Akun Gagal');
       }
       setError('Registration failed');
     }
@@ -31,12 +38,12 @@ const Register = () => {
   return (
     <SafeAreaView style={styles.main}>
       <View style={styles.card}>
-        <Text style={styles.title}>Register</Text>
+        <Text style={styles.title}>Buat Akun</Text>
 
         <View style={styles.inputContainer}>
           <TextInput
             style={styles.input}
-            placeholder="Full Name"
+            placeholder="Nama Lengkap"
             value={name}
             onChangeText={text => setName(text)}
           />
@@ -55,6 +62,14 @@ const Register = () => {
             value={password}
             onChangeText={text => setPassword(text)}
           />
+
+          <TextInput
+            style={styles.input}
+            placeholder="Konfirmasi Password"
+            secureTextEntry
+            value={confirmPassword}
+            onChangeText={text => setConfirmPassword(text)}
+          />
         </View>
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -67,23 +82,18 @@ const Register = () => {
             end={{ y: 1.0, x: 0.0 }}
           >
             <TouchableOpacity onPress={handleRegister} style={styles.button}>
-              <Text style={styles.buttonText}>Register</Text>
+              <Text style={styles.buttonText}>Daftar</Text>
             </TouchableOpacity>
           </LinearGradient>
         </View>
 
-      
         <TouchableOpacity onPress={() => navigation.navigate(ROUTES.LOGIN)}>
-          <Text style={styles.backToLoginText}>
-            Klik Di sini untuk Login
-          </Text>
+          <Text style={styles.backToLoginText}>Klik Di sini untuk Login</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
   );
 };
-
-export default Register;
 
 const styles = StyleSheet.create({
   main: {
@@ -154,3 +164,5 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
 });
+
+export default Register;

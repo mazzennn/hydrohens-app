@@ -196,7 +196,9 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#FFFFFF',
     textAlign: 'center',
-    marginLeft: 10,
+  },
+  headerIcon: {
+    marginRight: 10,
   },
   scrollContainer: {
     flexGrow: 1,

@@ -26,7 +26,6 @@ const SplashScreen = () => {
           style={styles.logo}
           resizeMode="contain"
         />
-        <Text style={styles.appName}>Selamat Datang</Text>
         <ActivityIndicator size="large" color="#fff" style={styles.loader} />
       </View>
     </LinearGradient>
@@ -48,12 +47,6 @@ const styles = StyleSheet.create({
   logo: {
     width: 300,
     height: 300,
-  },
-  appName: {
-    fontSize: 28,
-    color: '#fff',  
-    fontWeight: 'bold',
-    marginTop: 20,
   },
   loader: {
     marginTop: 30,

@@ -1,9 +1,11 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { StyleSheet, Text, SafeAreaView, TouchableOpacity, ScrollView, Image, View, ActivityIndicator  } from 'react-native';
+import { StyleSheet, Text, SafeAreaView, TouchableOpacity, ScrollView, Image, View, ActivityIndicator } from 'react-native';
 import { COLORS, ROUTES } from '../../constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ProfileContext } from './ProfileContext';
 import { fetchProtectedData } from '../../../api';
+import LinearGradient from 'react-native-linear-gradient'; 
+import Icon from 'react-native-vector-icons/Ionicons';
 
 const Profile = ({ navigation }) => {
   const [userData, setUserData] = useState(null);
@@ -19,18 +21,17 @@ const Profile = ({ navigation }) => {
         setLoading(false);
       } catch (e) {
         console.error('Failed to fetch data:', e);
-        setError('Failed to fetch data');
         setLoading(false);
       }
     };
 
     getData();
   }, []);
-  
+
   const handleLogout = async () => {
     try {
       await AsyncStorage.removeItem('access_token');
-      navigation.replace('AuthenticationStack'); 
+      navigation.replace('AuthenticationStack');
       console.log('Logged out');
     } catch (error) {
       console.error('Logout failed', error);
@@ -41,9 +42,15 @@ const Profile = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerText}>Profil</Text>
-      </View>
+      <LinearGradient
+        colors={['#0072FF', '#00C6FF']} 
+        style={styles.headerGradient}
+      >
+        <View style={styles.headerContent}>
+        <Icon name="key-outline" size={30} color="#FFFFFF" style={styles.headerIcon} />
+          <Text style={styles.headerText}>Profil</Text>
+        </View>
+      </LinearGradient>
       {loading ? (
         <View style={styles.loader}>
           <ActivityIndicator size="large" color="#0000ff" />
@@ -76,21 +83,21 @@ const Profile = ({ navigation }) => {
         </ScrollView>
       )}
 
-          <View style={styles.buttonContainer}>
-              <TouchableOpacity 
-              onPress={() => navigation.navigate('EditProfile')}
-              style={styles.button}
-              >
-              <Text style={styles.buttonText}>Edit Profile</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-              onPress={handleLogout}
-              style={[styles.button, styles.logoutButton]}
-              activeOpacity={0.8}
-              >
-              <Text style={styles.buttonText}>Log out</Text>
-              </TouchableOpacity>
-            </View>
+      <View style={styles.buttonContainer}>
+        <TouchableOpacity 
+          onPress={() => navigation.navigate('EditProfile')}
+          style={styles.button}
+        >
+          <Text style={styles.buttonText}>Edit Profile</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={handleLogout}
+          style={[styles.button, styles.logoutButton]}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.buttonText}>Log out</Text>
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>
   );
 };
@@ -102,27 +109,26 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
-  header: {
+  headerGradient: {
+    paddingVertical: 20,
+    paddingHorizontal: 16,
+    borderBottomLeftRadius: 15,
+    borderBottomRightRadius: 15,
+    elevation: 5,
+  },
+  headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 10,
-    backgroundColor: COLORS.primary,
-    shadowColor: '#000', // Warna bayangan
-    shadowOffset: { width: 0, height: 4 }, // Jarak bayangan
-    shadowOpacity: 0.3, // Opacity bayangan
-    shadowRadius: 8, // Radius bayangan
-    elevation: 8, // Elevation untuk Android
+    justifyContent: 'center',
   },
-  backButton: {
-    marginRight: 15,
-  }, 
   headerText: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: COLORS.white,
-    flex: 1,
-    textAlign: 'flex-start',
-    marginHorizontal: 5,
+    color: '#FFFFFF',
+    textAlign: 'center',
+  },
+  headerIcon: {
+    marginRight: 10,
   },
   scrollView: {
     flex: 1,
@@ -149,14 +155,6 @@ const styles = StyleSheet.create({
     color: 'black',
     marginBottom: 10,
   },
-  descriptionText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#666',
-    textAlign: 'center',
-    marginBottom: 20,
-    paddingHorizontal: 20,
-  },
   label: {
     fontSize: 18,
     fontWeight: 'bold',
@@ -176,7 +174,7 @@ const styles = StyleSheet.create({
   buttonContainer: {
     width: '100%',
     alignItems: 'center',
-    marginBottom: 30,
+    marginBottom: 180,
   },
   button: {
     backgroundColor: COLORS.primary,
@@ -193,8 +191,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   logoutButton: {
-    marginBottom: 230,
     backgroundColor: '#FF3B30',
   },
 });
-

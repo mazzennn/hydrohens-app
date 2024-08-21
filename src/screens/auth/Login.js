@@ -50,7 +50,7 @@ const Login = () => {
             resizeMode="contain"
           />
 
-          <Text style={styles.loginContinueTxt}>Silakan Login untuk Masuk</Text>
+          <Text style={styles.loginContinueTxt}>Login</Text>
           <TextInput
             style={styles.input}
             placeholder="Email"
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     height: 250,
   },
   loginContinueTxt: {
-    fontSize: 18,
+    fontSize: 25,
     textAlign: 'center',
     color: COLORS.gray,
     marginBottom: 20,
