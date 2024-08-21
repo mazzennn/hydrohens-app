@@ -136,7 +136,7 @@ const Home = () => {
               </Text>
             </View>
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>Total Dissolved Solids</Text>
+              <Text style={styles.cardTitle}>TDS</Text>
               <Text style={styles.cardValue}>
                 {latestData.TDS !== null ? `${latestData.TDS}` : '-'}
               </Text>
@@ -220,6 +220,7 @@ const styles = StyleSheet.create({
   locationText: {
     fontSize: 20,
     color: COLORS.primary,
+    fontWeight: 'bold',
   },
   icon: {
     marginRight: 8,
@@ -227,13 +228,14 @@ const styles = StyleSheet.create({
   },
   temperatureText: {
     color: COLORS.primary,
-    fontSize: 28,
+    fontSize: 25,
     fontWeight: 'bold',
     marginVertical: 10,
   },
   weatherMainText: {
     fontSize: 22,
     color: COLORS.primary,
+    fontWeight: 'bold',
   },
   dataContainer: {
     justifyContent: 'center',
