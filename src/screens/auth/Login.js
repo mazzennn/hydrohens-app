@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, TextInput, SafeAreaView, TouchableOpacity, Alert } from 'react-native';
+import { StyleSheet, Text, View, TextInput, SafeAreaView, TouchableOpacity, Image, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
-import { auth } from '../../../config';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { testConnection, login } from '../../../api';
 
 const Login = () => {
@@ -40,12 +38,17 @@ const Login = () => {
   };
 
   return (
-    <SafeAreaView style={styles.main}>
-      <View style={styles.container}>
-        <View style={styles.wFull}>
-          <View style={styles.row}>
-            <Text style={styles.brandName}>hydrohens</Text>
-          </View>
+    <KeyboardAvoidingView
+      style={styles.main}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled">
+        <SafeAreaView style={styles.container}>
+          <Image
+            source={require('../../assets/image/logo.png')}
+            style={styles.logo}
+            resizeMode="contain"
+          />
 
           <Text style={styles.loginContinueTxt}>Silakan Login untuk Masuk</Text>
           <TextInput
@@ -53,6 +56,8 @@ const Login = () => {
             placeholder="Email"
             value={email}
             onChangeText={text => setEmail(text)}
+            keyboardType="email-address"
+            autoCapitalize="none"
           />
           <TextInput
             style={styles.input}
@@ -78,92 +83,84 @@ const Login = () => {
               </TouchableOpacity>
             </LinearGradient>
           </View>
-          {error ? <Text style={styles.error}>{error}</Text> : null}
-        </View>
 
-        <View style={styles.footer}>
-          <Text style={styles.footerText}> Belum punya akun? </Text>
-          <TouchableOpacity onPress={handleRegister}>
-            <Text style={styles.signupBtn}>Daftar Disini</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </SafeAreaView>
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>Belum punya akun?</Text>
+            <TouchableOpacity onPress={handleRegister}>
+              <Text style={styles.signupBtn}>Daftar Disini</Text>
+            </TouchableOpacity>
+          </View>
+        </SafeAreaView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 };
 
 const styles = StyleSheet.create({
   main: {
     flex: 1,
+    backgroundColor: COLORS.white,
+  },
+  scrollContainer: {
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
   },
   container: {
-    padding: 15,
     width: '100%',
-    position: 'relative',
-    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 5,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  brandName: {
-    fontSize: 42,
-    textAlign: 'center',
-    fontWeight: 'bold',
-    color: COLORS.primary,
-    opacity: 0.9,
+  logo: {
+    width: 250,
+    height: 250,
   },
   loginContinueTxt: {
-    fontSize: 21,
+    fontSize: 18,
     textAlign: 'center',
     color: COLORS.gray,
-    marginBottom: 16,
+    marginBottom: 20,
     fontWeight: 'bold',
   },
   input: {
     borderWidth: 1,
     borderColor: COLORS.grayLight,
-    padding: 15,
-    marginVertical: 10,
-    borderRadius: 5,
-    height: 55,
+    padding: 12,
+    marginVertical: 8,
+    borderRadius: 8,
     width: '100%',
-    paddingVertical: 0,
   },
   loginBtnWrapper: {
-    height: 55,
-    marginTop: 12,
+    width: '100%',
+    marginTop: 20,
+    height: 50,
     shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.4,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
     shadowRadius: 3,
     elevation: 5,
   },
   linearGradient: {
     width: '100%',
-    borderRadius: 50,
+    borderRadius: 25,
   },
   loginBtn: {
-    textAlign: 'center',
+    width: '100%',
+    height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    width: '100%',
-    height: 55,
   },
   loginText: {
     color: COLORS.white,
     fontSize: 16,
-    fontWeight: '400',
+    fontWeight: '500',
   },
   footer: {
-    position: 'absolute',
-    bottom: 20,
-    textAlign: 'center',
     flexDirection: 'row',
+    marginTop: 20,
   },
   footerText: {
     color: COLORS.gray,
@@ -172,15 +169,7 @@ const styles = StyleSheet.create({
   signupBtn: {
     color: COLORS.primary,
     fontWeight: 'bold',
-  },
-  wFull: {
-    width: '100%',
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 20,
+    marginLeft: 5,
   },
   error: {
     color: 'red',
