@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, ActivityIndicator, StyleSheet, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ROUTES } from '../../constants';
-import { auth } from '../../../config';
 import { API_URL } from '../../../api';
 
 const Authentication = ({ navigation }) => {

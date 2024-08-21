@@ -57,3 +57,15 @@ export const testConnection = async () => {
     console.error('Error connecting to backend:', error);
   }
 };
+
+export const fetchSwitchStatus = async (uid) => {
+  try {
+    const response = await fetch(`${API_URL}/api/switch-status/${uid}`);
+    if (!response.ok) throw new Error('Failed to fetch switch status');
+    const result = await response.json();
+    return result;
+  } catch (error) {
+    console.error('Failed to fetch switch status:', error);
+    throw error; // Re-throw error to handle it in the calling component
+  }
+};

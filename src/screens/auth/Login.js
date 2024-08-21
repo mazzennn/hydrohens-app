@@ -35,14 +35,6 @@ const Login = () => {
     }
   };
 
-  const handleFirebaseError = (error) => {
-    if (error.code === 'auth/too-many-requests') {
-      Alert.alert('Terlalu Banyak Permintaan', 'Kami telah memblokir permintaan dari perangkat ini karena aktivitas yang tidak biasa. Coba lagi nanti.');
-    } else {
-      Alert.alert('Login Gagal', error.message, [{ text: 'OK' }]);
-    }
-  };
-
   const handleRegister = () => {
     navigation.navigate(ROUTES.REGISTER);
   };
