@@ -8,6 +8,7 @@ export default {
   CONTROL: 'Kontrol',
 
   HISTORY: 'History',
+  HISTORY_DETAIL: 'HISTORY Detail',
 
   PROFILE: 'Profile',
   PROFILE_SETTINGS: 'PROFILE Settings',

@@ -3,29 +3,33 @@ import { SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View, Aler
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
-import { auth, firestore, serverTimestamp } from '../../../config';
 import { register } from '../../../api';
 
 const Register = () => {
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
 
   const navigation = useNavigation();
 
   const handleRegister = async () => {
+    if (password !== confirmPassword) {
+      Alert.alert('Error', 'Passwords Tidak Sesuai');
+      setError('Passwords do not match');
+      return;
+    }
+
     try {
-      const response = await register(name, email, password);
-      console.log('User created:', response); // Log data pengguna
-      Alert.alert('Success', 'Registration successful. Please log in.'); 
-      navigation.navigate(ROUTES.LOGIN); 
+      await register(name, email, password);
+      Alert.alert('Success', 'Pendaftaran Akun Berhasil. Silakan login.');
+      navigation.navigate(ROUTES.LOGIN);
     } catch (e) {
-      console.error('Registration failed', e);
       if (e.response && e.response.data && e.response.data.detail === 'Email already registered') {
-        Alert.alert('Error', 'Email already in use'); // Alert jika email sudah ada
+        Alert.alert('Error', 'Email sudah digunakan');
       } else {
-        Alert.alert('Error', 'Registration failed'); // Alert jika pendaftaran gagal
+        Alert.alert('Error', 'Pendaftaran Akun Gagal');
       }
       setError('Registration failed');
     }
@@ -33,11 +37,13 @@ const Register = () => {
 
   return (
     <SafeAreaView style={styles.main}>
-      <View style={styles.container}>
-        <View style={styles.wFull}>
+      <View style={styles.card}>
+        <Text style={styles.title}>Buat Akun</Text>
+
+        <View style={styles.inputContainer}>
           <TextInput
             style={styles.input}
-            placeholder="Full Name"
+            placeholder="Nama Lengkap"
             value={name}
             onChangeText={text => setName(text)}
           />
@@ -56,92 +62,107 @@ const Register = () => {
             value={password}
             onChangeText={text => setPassword(text)}
           />
+
+          <TextInput
+            style={styles.input}
+            placeholder="Konfirmasi Password"
+            secureTextEntry
+            value={confirmPassword}
+            onChangeText={text => setConfirmPassword(text)}
+          />
         </View>
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
-        <View style={styles.loginBtnWrapper}>
+        <View style={styles.buttonWrapper}>
           <LinearGradient
             colors={[COLORS.gradientForm, COLORS.primary]}
             style={styles.linearGradient}
             start={{ y: 0.0, x: 0.0 }}
             end={{ y: 1.0, x: 0.0 }}
           >
-            <TouchableOpacity
-              onPress={handleRegister}
-              activeOpacity={0.7}
-              style={styles.loginBtn}
-            >
-              <Text style={styles.loginText}>Register</Text>
+            <TouchableOpacity onPress={handleRegister} style={styles.button}>
+              <Text style={styles.buttonText}>Daftar</Text>
             </TouchableOpacity>
           </LinearGradient>
         </View>
+
+        <TouchableOpacity onPress={() => navigation.navigate(ROUTES.LOGIN)}>
+          <Text style={styles.backToLoginText}>Klik Di sini untuk Login</Text>
+        </TouchableOpacity>
       </View>
     </SafeAreaView>
   );
 };
 
-export default Register;
-
 const styles = StyleSheet.create({
-  wFull: {
-    width: '100%',
-  },
   main: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
+    backgroundColor: COLORS.background,
   },
-  container: {
-    padding: 15,
-    width: '100%',
-    position: 'relative',
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+  card: {
+    backgroundColor: COLORS.white,
+    width: '90%',
+    borderRadius: 15,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+    elevation: 10,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 20,
+    color: COLORS.primary,
+  },
+  inputContainer: {
+    marginBottom: 20,
   },
   input: {
     borderWidth: 1,
     borderColor: COLORS.grayLight,
     padding: 15,
     marginVertical: 10,
-    borderRadius: 5,
-    height: 55,
-    paddingVertical: 0,
+    borderRadius: 10,
+    backgroundColor: COLORS.white,
+    height: 50,
+    fontSize: 16,
   },
-  loginBtnWrapper: {
-    width: '100%',
+  buttonWrapper: {
     height: 55,
     marginTop: 12,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.4,
-    shadowRadius: 3,
-    elevation: 5,
   },
   linearGradient: {
-    width: '100%',
     borderRadius: 50,
+    height: '100%',
   },
-  loginBtn: {
-    textAlign: 'center',
+  button: {
     justifyContent: 'center',
     alignItems: 'center',
-    width: '100%',
-    height: 55,
+    height: '100%',
   },
-  loginText: {
+  buttonText: {
     color: COLORS.white,
     fontSize: 16,
-    fontWeight: '400',
+    fontWeight: '500',
+  },
+  backToLoginText: {
+    marginTop: 20,
+    color: COLORS.primary,
+    textAlign: 'center',
+    fontSize: 14,
+    fontWeight: "bold",
   },
   error: {
     color: 'red',
-    marginTop: 10,
     textAlign: 'center',
+    marginTop: 10,
   },
 });
+
+export default Register;

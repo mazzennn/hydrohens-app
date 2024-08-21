@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, StyleSheet, Alert, TouchableOpacity, Text, ActivityIndicator, Animated } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import LinearGradient from 'react-native-linear-gradient'; // Impor LinearGradient
 import { COLORS } from '../../constants';
 import { fetchProtectedData, WS_BASE_URL, fetchSwitchStatus } from '../../../api';
 
@@ -15,18 +16,18 @@ const Kontrol = () => {
 
   // Fetch user data and set UID
   useEffect(() => {
-      const getData = async () => {
-          try {
-              const result = await fetchProtectedData();
-              console.log('User data:', result);
-              setUid(result.id); // Set UID after fetching user data
-          } catch (e) {
-              console.error('Failed to fetch data:', e);
-              setError('Failed to fetch data');
-          }
-      };
+    const getData = async () => {
+      try {
+        const result = await fetchProtectedData();
+        console.log('User data:', result);
+        setUid(result.id); // Set UID after fetching user data
+      } catch (e) {
+        console.error('Failed to fetch data:', e);
+        setError('Failed to fetch data');
+      }
+    };
 
-      getData();
+    getData();
   }, []);
 
   useEffect(() => {
@@ -40,55 +41,54 @@ const Kontrol = () => {
   // WebSocket connection logic
   useEffect(() => {
     const connectWebSocket = () => {
-        if (!uid) return;
+      if (!uid) return;
 
-        // Ensure only one WebSocket connection at a time
-        if (wsRef.current) {
-            wsRef.current.close();
+      // Ensure only one WebSocket connection at a time
+      if (wsRef.current) {
+        wsRef.current.close();
+      }
+
+      const ws = new WebSocket(`${WS_BASE_URL}/ws/control/${uid}`);
+      wsRef.current = ws;
+
+      ws.onopen = () => {
+        console.log('WebSocket connected');
+      };
+
+      ws.onmessage = (event) => {
+        console.log('Message received:', event.data);
+        try {
+          const receivedData = JSON.parse(event.data);
+          if (receivedData.switchState) {
+            setSwitchState(receivedData.switchState);
+          }
+        } catch (error) {
+          console.error('Failed to parse message:', error);
+          console.log('Received non-JSON message:', event.data);
         }
+      };
 
-        const ws = new WebSocket(`${WS_BASE_URL}/ws/control/${uid}`);
-        wsRef.current = ws;
+      ws.onerror = (error) => {
+        console.error('WebSocket error:', error);
+      };
 
-        ws.onopen = () => {
-            console.log('WebSocket connected');
-        };
-
-        ws.onmessage = (event) => {
-            console.log('Message received:', event.data);
-            try {
-                const receivedData = JSON.parse(event.data);
-                if (receivedData.switchState) {
-                    setSwitchState(receivedData.switchState);
-                }
-            } catch (error) {
-                console.error('Failed to parse message:', error);
-                console.log('Received non-JSON message:', event.data);
-            }
-        };
-
-        ws.onerror = (error) => {
-            console.error('WebSocket error:', error);
-        };
-
-        ws.onclose = (event) => {
-            console.log('WebSocket closed, reconnecting...', event.reason);
-            setTimeout(connectWebSocket, 3000);  // Reconnect after 3 seconds
-        };
+      ws.onclose = (event) => {
+        console.log('WebSocket closed, reconnecting...', event.reason);
+        setTimeout(connectWebSocket, 3000); // Reconnect after 3 seconds
+      };
     };
 
     if (uid) {
-        connectWebSocket();
+      connectWebSocket();
     }
 
     return () => {
-        if (wsRef.current) {
-            wsRef.current.close();
-            wsRef.current = null;
-        }
+      if (wsRef.current) {
+        wsRef.current.close();
+        wsRef.current = null;
+      }
     };
-}, [uid]);
-
+  }, [uid]);
 
   // Handle switch state changes and send updates via WebSocket
   const handleSwitchChange = (switchName) => {
@@ -131,9 +131,16 @@ const Kontrol = () => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Kontrol</Text>
-      </View>
+      {/* Header with LinearGradient */}
+      <LinearGradient
+        colors={['#0072FF', '#00C6FF']}
+        style={styles.headerGradient}
+      >
+        <View style={styles.headerContent}>
+          <Icon name="cog" size={30} color="#FFFFFF" style={styles.headerIcon} />
+          <Text style={styles.headerText}>Kontrol</Text>
+        </View>
+      </LinearGradient>
 
       <View style={styles.switchContainer}>
         {['switch1', 'switch2', 'switch3', 'switch4', 'switch5', 'switch6'].map((switchName) => (
@@ -177,16 +184,25 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f5f5f5',
   },
-  header: {
+  headerGradient: {
     paddingVertical: 20,
-    paddingHorizontal: 15,
-    backgroundColor: COLORS.primary, // Warna latar belakang header
+    paddingHorizontal: 16,
+    borderBottomLeftRadius: 15,
+    borderBottomRightRadius: 15,
+    elevation: 5,
+  },
+  headerContent: {
+    flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
   },
-  headerTitle: {
-    color: '#fff',
-    fontSize: 24,
+  headerIcon: {
+    marginRight: 10,
+  },
+  headerText: {
+    fontSize: 28,
     fontWeight: 'bold',
+    color: '#FFFFFF',
   },
   switchContainer: {
     flex: 1,
