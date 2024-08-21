@@ -2,8 +2,8 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import qs from 'qs'; // Tambahkan ini
 
-const API_URL = 'http://192.168.1.9:8000';
-const WS_BASE_URL = 'ws://192.168.1.9:8000';
+const API_URL = 'http://192.168.18.27:8000';
+const WS_BASE_URL = 'ws://192.168.18.27:8000';
 
 export { API_URL, WS_BASE_URL };
 
@@ -55,5 +55,17 @@ export const testConnection = async () => {
     console.log('Backend response:', response.data);
   } catch (error) {
     console.error('Error connecting to backend:', error);
+  }
+};
+
+export const fetchSwitchStatus = async (uid) => {
+  try {
+    const response = await fetch(`${API_URL}/api/switch-status/${uid}`);
+    if (!response.ok) throw new Error('Failed to fetch switch status');
+    const result = await response.json();
+    return result;
+  } catch (error) {
+    console.error('Failed to fetch switch status:', error);
+    throw error; // Re-throw error to handle it in the calling component
   }
 };
