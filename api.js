@@ -69,3 +69,12 @@ export const fetchSwitchStatus = async (uid) => {
     throw error; // Re-throw error to handle it in the calling component
   }
 };
+
+export const fetchSensorData = async (uid, setData) => {
+  try {
+      const response = await axios.get(`${API_URL}/sensor-data?uid=${uid}&days=7`);
+      setData(response.data.data);
+  } catch (error) {
+      console.error('Error fetching sensor data:', error);
+  }
+};
