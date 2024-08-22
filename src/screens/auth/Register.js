@@ -87,9 +87,12 @@ const Register = () => {
           </LinearGradient>
         </View>
 
-        <TouchableOpacity onPress={() => navigation.navigate(ROUTES.LOGIN)}>
-          <Text style={styles.backToLoginText}>Klik Di sini untuk Login</Text>
-        </TouchableOpacity>
+        <View style={styles.footer}>
+            <Text style={styles.footerText}>Sudah punya akun?</Text>
+            <TouchableOpacity onPress={() => navigation.navigate(ROUTES.LOGIN)}>
+              <Text style={styles.backToLoginText}>Masuk</Text>
+            </TouchableOpacity>
+          </View>
       </View>
     </SafeAreaView>
   );
@@ -152,16 +155,24 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   backToLoginText: {
-    marginTop: 20,
     color: COLORS.primary,
     textAlign: 'center',
     fontSize: 14,
     fontWeight: "bold",
+    marginStart: 3,
   },
   error: {
     color: 'red',
     textAlign: 'center',
     marginTop: 10,
+  },
+  footer: {
+    flexDirection: 'row',
+    marginTop: 20,
+  },
+  footerText: {
+    color: COLORS.gray,
+    fontWeight: 'bold',
   },
 });
 
