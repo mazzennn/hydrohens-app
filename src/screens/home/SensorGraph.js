@@ -42,14 +42,6 @@ const SensorGraph = () => {
 
         fetchSensorData();
     }, [uid]);
-
-    if (loading) {
-      return (
-        <View style={styles.loader}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
-        </View>
-      );
-    }
   
 
     const chartData = {

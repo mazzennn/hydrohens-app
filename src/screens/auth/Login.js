@@ -4,12 +4,14 @@ import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { testConnection, login } from '../../../api';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 const Login = () => {
   const navigation = useNavigation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [secureTextEntry, setSecureTextEntry] = useState(true);
 
   useEffect(() => {
     const checkConnection = async () => {
@@ -59,13 +61,25 @@ const Login = () => {
             keyboardType="email-address"
             autoCapitalize="none"
           />
+          <View style={styles.containerInput}>
           <TextInput
             style={styles.input}
             placeholder="Password"
-            secureTextEntry
+            secureTextEntry={secureTextEntry} 
             value={password}
             onChangeText={text => setPassword(text)}
           />
+          <TouchableOpacity
+            style={styles.iconContainer}
+            onPress={() => setSecureTextEntry(!secureTextEntry)}
+          >
+            <Icon
+              name={secureTextEntry ? 'eye-off' : 'eye'} // Ganti ikon tergantung status
+              size={20}
+              color="gray"
+            />
+          </TouchableOpacity>
+          </View>
 
           <View style={styles.loginBtnWrapper}>
             <LinearGradient
@@ -89,7 +103,7 @@ const Login = () => {
           <View style={styles.footer}>
             <Text style={styles.footerText}>Belum punya akun?</Text>
             <TouchableOpacity onPress={handleRegister}>
-              <Text style={styles.signupBtn}>Daftar Disini</Text>
+              <Text style={styles.signupBtn}>Daftar Sekarang</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
@@ -105,7 +119,6 @@ const styles = StyleSheet.create({
   },
   scrollContainer: {
     flexGrow: 1,
-    justifyContent: 'center',
     alignItems: 'center',
   },
   container: {
@@ -117,6 +130,7 @@ const styles = StyleSheet.create({
   logo: {
     width: 250,
     height: 250,
+    marginTop: 50,
   },
   loginContinueTxt: {
     fontSize: 25,
@@ -124,6 +138,10 @@ const styles = StyleSheet.create({
     color: COLORS.gray,
     marginBottom: 20,
     fontWeight: 'bold',
+  },
+  containerInput: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   input: {
     borderWidth: 1,
@@ -175,6 +193,11 @@ const styles = StyleSheet.create({
     color: 'red',
     marginTop: 10,
     textAlign: 'center',
+  },
+  iconContainer: {
+    position: 'absolute',
+    right: 10,  // Letakkan di sebelah kanan
+    padding: 5,
   },
 });
 

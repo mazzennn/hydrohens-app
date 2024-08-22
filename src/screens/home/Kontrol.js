@@ -38,57 +38,64 @@ const Kontrol = () => {
     }
   }, [uid]);
 
-  // WebSocket connection logic
-  useEffect(() => {
-    const connectWebSocket = () => {
-      if (!uid) return;
+// WebSocket connection logic
+useEffect(() => {
+  let isActive = true;  // Flag to track if component is still active
 
-      // Ensure only one WebSocket connection at a time
-      if (wsRef.current) {
-        wsRef.current.close();
-      }
+  const connectWebSocket = () => {
+    if (!uid) return;
 
-      const ws = new WebSocket(`${WS_BASE_URL}/ws/control/${uid}`);
-      wsRef.current = ws;
-
-      ws.onopen = () => {
-        console.log('WebSocket connected');
-      };
-
-      ws.onmessage = (event) => {
-        console.log('Message received:', event.data);
-        try {
-          const receivedData = JSON.parse(event.data);
-          if (receivedData.switchState) {
-            setSwitchState(receivedData.switchState);
-          }
-        } catch (error) {
-          console.error('Failed to parse message:', error);
-          console.log('Received non-JSON message:', event.data);
-        }
-      };
-
-      ws.onerror = (error) => {
-        console.error('WebSocket error:', error);
-      };
-
-      ws.onclose = (event) => {
-        console.log('WebSocket closed, reconnecting...', event.reason);
-        setTimeout(connectWebSocket, 3000); // Reconnect after 3 seconds
-      };
-    };
-
-    if (uid) {
-      connectWebSocket();
+    // Ensure only one WebSocket connection at a time
+    if (wsRef.current) {
+      wsRef.current.close();
     }
 
-    return () => {
-      if (wsRef.current) {
-        wsRef.current.close();
-        wsRef.current = null;
+    const ws = new WebSocket(`${WS_BASE_URL}/ws/control/${uid}`);
+    wsRef.current = ws;
+
+    ws.onopen = () => {
+      console.log('WebSocket connected');
+    };
+
+    ws.onmessage = (event) => {
+      console.log('Message received:', event.data);
+      try {
+        const receivedData = JSON.parse(event.data);
+        if (receivedData.switchState) {
+          setSwitchState(receivedData.switchState);
+        }
+      } catch (error) {
+        console.error('Failed to parse message:', error);
+        console.log('Received non-JSON message:', event.data);
       }
     };
-  }, [uid]);
+
+    ws.onerror = (error) => {
+      console.error('WebSocket error:', error);
+    };
+
+    ws.onclose = (event) => {
+      console.log('WebSocket closed, reconnecting...', event.reason);
+      if (isActive) {
+        setTimeout(connectWebSocket, 3000); // Reconnect after 3 seconds
+      }
+    };
+  };
+
+  if (uid) {
+    connectWebSocket();
+  }
+
+  return () => {
+    // Cleanup on component unmount or uid change
+    isActive = false;
+    if (wsRef.current) {
+      wsRef.current.close();
+      wsRef.current = null;
+    }
+  };
+}, [uid]);
+
 
   // Handle switch state changes and send updates via WebSocket
   const handleSwitchChange = (switchName) => {
@@ -212,10 +219,12 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   buttonContainer: {
-    width: '45%',
-    margin: '2.5%',
+    width: '40%',
+    margin: '5%',
     aspectRatio: 1, // Ensures square buttons
     borderRadius: 10,
+    elevation: 5, // Add slight shadow for modern look
+    backgroundColor: '#fff', // White background for modern appearance
   },
   button: {
     flex: 1,
@@ -223,25 +232,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,
-    backgroundColor: 'gray', // Default background color
   },
   buttonOn: {
-    backgroundColor: 'green',
+    backgroundColor: '#4CAF50', // Modern green color
   },
   buttonOff: {
-    backgroundColor: 'red',
+    backgroundColor: '#f44336', // Modern red color
+  },
+  buttonLoading: {
+    backgroundColor: '#B0BEC5', // Grey color for loading state
   },
   buttonTextContainer: {
     alignItems: 'center',
+    marginTop: 8,
   },
   buttonText: {
     color: '#fff',
-    fontSize: 24,
+    fontSize: 18,
     fontWeight: 'bold',
   },
   switchStatus: {
     color: '#fff',
-    fontSize: 50, // Larger font size for status
+    fontSize: 20, // Adjusted to a more modern size
     fontWeight: 'bold',
   },
 });

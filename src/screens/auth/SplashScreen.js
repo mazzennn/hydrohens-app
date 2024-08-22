@@ -9,7 +9,7 @@ const SplashScreen = () => {
   useEffect(() => {
    
     const timeout = setTimeout(() => {
-      navigation.replace('Login');  
+      navigation.replace('Authentication');  
     }, 4000); 
 
     return () => clearTimeout(timeout); 
@@ -17,7 +17,7 @@ const SplashScreen = () => {
 
   return (
     <LinearGradient
-      colors={['#f5f5f5', '#a151b8']}  
+      colors={['#ffffff', '#ffffff']}  
       style={styles.container}
     >
       <View style={styles.logoContainer}>

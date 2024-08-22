@@ -1,6 +1,6 @@
 export default {
   gradientForm: '#38b6ff',
-  primary: '#0072ff',
+  primary: '#2788ff',
   white: '#FFFFFF',
   dark: '#444',
   bgColor: '#82ccdd',
