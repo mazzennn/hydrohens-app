@@ -116,7 +116,7 @@ const History = () => {
               contentContainerStyle={styles.contentContainer}
             />
         ) : (
-          <Text style={styles.notFound}>Data tidak tersedia</Text>
+          <Text style={styles.notFound}>Data belum tersedia</Text>
         )}
       </View>
     
