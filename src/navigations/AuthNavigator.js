@@ -19,8 +19,7 @@ function AuthenticationStack() {
 
 function AuthNavigator() {
   return (
-    <Stack.Navigator initialRouteName="SplashScreen" screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="SplashScreen" component={SplashScreen} />
+    <Stack.Navigator initialRouteName="Authentication" screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Authentication" component={Authentication} />
       <Stack.Screen name="Home" component={BottomTabNavigator} />
       <Stack.Screen name="AuthenticationStack" component={AuthenticationStack} />
