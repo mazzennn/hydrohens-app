@@ -1,56 +1,119 @@
-import React from 'react';
-import { StyleSheet, Text, View, FlatList, SafeAreaView, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { StyleSheet, Text, View, FlatList, SafeAreaView, TouchableOpacity, Pressable, ActivityIndicator  } from 'react-native';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import { API_URL, fetchProtectedData } from '../../../api';
 
-
-// Data sensor yang akan ditampilkan
-const data = [
-  { id: '1', sensor: 'TDS', value: 'Klik untuk melihat Detail Nilai' },
-  { id: '2', sensor: 'Suhu', value: 'Klik untuk melihat Detail Nilai' },
-  { id: '3', sensor: 'pH', value: 'Klik untuk melihat Detail Nilai'},
-  { id: '4', sensor: 'Turbidity', value: 'Klik untuk melihat Detail Nilai'},
-  { id: '5', sensor: 'Water Flow', value: 'Klik untuk melihat Detail Nilai'},
-  { id: '6', sensor: 'Water Level', value: 'Klik untuk melihat Detail Nilai'},
-];
-
-// Komponen item yang menampilkan data sensor
-const HistoryItem = ({ item }) => {
+const History = () => {
+  const [uid, setUid] = useState(null);
+  const [reportData, setReportData] = useState(null);
+  const [loading, setLoading] = useState(true);
   const navigation = useNavigation();
+  const [filter, setFilter] = useState('day');
+
+  // Fetch UID once when the component mounts
+  useEffect(() => {
+    const fetchUid = async () => {
+      try {
+        const result = await fetchProtectedData();
+        setUid(result.id);
+      } catch (error) {
+        console.error('Error fetching UID:', error);
+      }
+    };
+
+    fetchUid();
+  }, []);
+
+  // Fetch report data whenever the UID or filter changes
+  useEffect(() => {
+    if (uid) {
+      const fetchReportData = async () => {
+        try {
+          const response = await fetch(`${API_URL}/report-data-limit/${uid}?filter=${filter}`);
+          const data = await response.json();
+          setReportData(data);
+        } catch (error) {
+          console.error('Error fetching report data:', error);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      fetchReportData();
+    }
+  }, [uid, filter]);
+
+  const renderItem = ({ item }) => {
+    const values = reportData[item];
+
+    return (
+      <TouchableOpacity
+        style={styles.itemContainer}
+        onPress={() => navigation.navigate('DetailPage', { sensor: item })}
+      >
+        <View style={styles.sensorContainer}>
+          <Text style={styles.sensorText}>{item.toUpperCase()}</Text>
+          <Text style={styles.valueText}>Average: {values.average.toFixed(2)}</Text>
+          <Text style={styles.valueText}>Highest: {values.highest}</Text>
+          <Text style={styles.valueText}>Lowest: {values.lowest}</Text>
+        </View>
+      </TouchableOpacity>
+    );
+  };
 
   return (
-    <TouchableOpacity
-      style={styles.itemContainer}
-      onPress={() => navigation.navigate('DetailPage', { sensor: item.sensor })}
-    >
-      <Text style={styles.sensorText}>{item.sensor}</Text>
-      <Text style={styles.valueText}>{item.value}</Text>
-    </TouchableOpacity>
+    <SafeAreaView style={styles.container}>
+      <LinearGradient
+        colors={['#0072FF', '#00C6FF']}
+        style={styles.headerGradient}
+      >
+        <View style={styles.headerContent}>
+          <Icon name="history" size={30} color="#FFFFFF" style={styles.headerIcon} />
+          <Text style={styles.headerText}>History</Text>
+        </View>
+      </LinearGradient>
+      <View style={styles.filterContainer}>
+        <Pressable
+          style={[
+            styles.filterSegment,
+            filter === 'day' && styles.activeSegment
+          ]}
+          onPress={() => setFilter('day')}
+        >
+          <Text style={styles.filterText}>1 Hari</Text>
+        </Pressable>
+        <Pressable
+          style={[
+            styles.filterSegment,
+            filter === 'week' && styles.activeSegment
+          ]}
+          onPress={() => setFilter('week')}
+        >
+          <Text style={styles.filterText}>7 Hari</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.contentContainer}>
+        {loading ? (
+          <ActivityIndicator size="large" color="#0072FF" />
+        ) : reportData && !reportData.error ? (
+              <FlatList
+              data={Object.keys(reportData)}
+              renderItem={renderItem}
+              keyExtractor={(item) => item}
+              contentContainerStyle={styles.contentContainer}
+            />
+        ) : (
+          <Text>No data available</Text>
+        )}
+      </View>
+    
+    </SafeAreaView>
   );
 };
-
-
-const History = () => (
-  <SafeAreaView style={styles.container}>
-    <LinearGradient
-      colors={['#0072FF', '#00C6FF']}
-      style={styles.headerGradient}
-    >
-      <View style={styles.headerContent}>
-        <Icon name="history" size={30} color="#FFFFFF" style={styles.headerIcon} />
-        <Text style={styles.headerText}>History</Text>
-      </View>
-    </LinearGradient>
-    <FlatList
-      data={data}
-      renderItem={({ item }) => <HistoryItem item={item} />}
-      keyExtractor={(item) => item.id}
-      contentContainerStyle={styles.contentContainer}
-    />
-  </SafeAreaView>
-);
 
 export default History;
 
@@ -87,7 +150,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     padding: 24,
     borderRadius: 12,
-    marginVertical: 12,
+    marginVertical: 7,
     marginHorizontal: 20,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
@@ -101,12 +164,35 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
   },
   valueText: {
-    fontSize: 20,
+    fontSize: 17,
     color: COLORS.secondary,
   },
   timestampText: {
     fontSize: 18,
     color: COLORS.grey,
     marginTop: 8,
+  },
+  filterContainer: {
+    flexDirection: 'row',
+    marginVertical: 10,
+    borderRadius: 8,
+    overflow: 'hidden',
+    backgroundColor: '#fff',
+    elevation: 3,
+    marginHorizontal: 50,
+  },
+  filterSegment: {
+    flex: 1,
+    paddingVertical: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#e0e0e0', // Default inactive button color
+  },
+  activeSegment: {
+    backgroundColor: '#fff', // Active button color
+  },
+  filterText: {
+    fontSize: 16,
+    color: '#000',
   },
 });

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator, StyleSheet, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../../../api';
+import SplashScreen from './SplashScreen';
 
 const Authentication = ({ navigation }) => {
   const [loading, setLoading] = useState(true);
@@ -41,24 +42,12 @@ const Authentication = ({ navigation }) => {
   }, [navigation]);
 
   if (loading) {
-    return (
-      <View style={styles.container}>
-        <Text>Authenticating...</Text>
-        <ActivityIndicator size="large" color="#0000ff" />
-      </View>
-    );
+    return <SplashScreen/>; // Display splash screen while loading
   }
 
   // Return null or some fallback UI if needed
   return null;
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-});
 
 export default Authentication;
