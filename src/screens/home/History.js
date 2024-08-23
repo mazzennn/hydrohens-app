@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, FlatList, SafeAreaView, TouchableOpacity, Pressable, ActivityIndicator  } from 'react-native';
+import { StyleSheet, Text, View, FlatList, SafeAreaView, TouchableOpacity, Pressable, ActivityIndicator, Modal, Button  } from 'react-native';
 import { COLORS, ROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -11,6 +11,8 @@ const History = () => {
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigation = useNavigation();
+  const [modalVisible, setModalVisible] = useState(false); // State untuk modal
+  const [selectedSensor, setSelectedSensor] = useState(null);
   const [filter, setFilter] = useState('day');
 
   // Fetch UID once when the component mounts
@@ -46,13 +48,18 @@ const History = () => {
     }
   }, [uid, filter]);
 
+  const openModal = (item) => {
+    setSelectedSensor(item); // Set data sensor yang dipilih
+    setModalVisible(true); // Buka modal
+  };
+
   const renderItem = ({ item }) => {
     const values = reportData[item];
 
     return (
       <TouchableOpacity
         style={styles.itemContainer}
-        onPress={() => navigation.navigate('DetailPage', { sensor: item })}
+        onPress={() => openModal(item)} // Buka modal saat kontainer diklik
       >
         <View style={styles.sensorContainer}>
           <Text style={styles.sensorText}>{item.toUpperCase()}</Text>
@@ -119,7 +126,22 @@ const History = () => {
           <Text style={styles.notFound}>Data belum tersedia</Text>
         )}
       </View>
-    
+
+      {/* Modal untuk menampilkan detail sensor */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>{selectedSensor?.toUpperCase()}</Text>
+            <Text style={styles.modalText}>Detail informasi sensor akan ditampilkan di sini.</Text>
+            <Button title="Close" onPress={() => setModalVisible(false)} />
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 };
@@ -129,7 +151,7 @@ export default History;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5', // Warna latar belakang lembut yang sama dengan halaman Home
+    backgroundColor: '#f5f5f5', 
   },
   headerGradient: {
     paddingVertical: 20,
@@ -153,7 +175,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   contentContainer: {
-    paddingBottom: 100, // Ruang ekstra di bawah untuk menghindari overlap dengan BottomTabNavigator
+    paddingBottom: 100, 
   },
   itemContainer: {
     backgroundColor: '#fff',
@@ -208,5 +230,26 @@ const styles = StyleSheet.create({
     fontSize: 18,
     textAlign: 'center',
     marginTop: 10,
-  }
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    padding: 20,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    alignItems: 'center',
+  },
+  modalTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  modalText: {
+    fontSize: 16,
+    marginBottom: 20,
+  },
 });

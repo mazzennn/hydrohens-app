@@ -55,7 +55,7 @@ function BottomTabNavigator() {
           tabBarLabel: 'History',
           title: 'History',
           tabBarIcon: ({ color }) => (
-            <Image source={require('../assets/icons/bell.png')} style={{ height: 27, width: 27 }} />
+            <Image source={require('../assets/icons/jam-icon.png')} style={{ height: 27, width: 27 }} />
           ),
         }}
       />
