@@ -32,7 +32,7 @@ const History = () => {
     if (uid) {
       const fetchReportData = async () => {
         try {
-          const response = await fetch(`${API_URL}/report-data-limit/${uid}?filter=${filter}`);
+          const response = await fetch(`${API_URL}/report-data-date/${uid}?filter=${filter}`);
           const data = await response.json();
           setReportData(data);
         } catch (error) {
@@ -83,7 +83,7 @@ const History = () => {
           ]}
           onPress={() => setFilter('day')}
         >
-          <Text style={styles.filterText}>1 Hari</Text>
+          <Text style={styles.filterText}>Hari</Text>
         </Pressable>
         <Pressable
           style={[
@@ -92,7 +92,16 @@ const History = () => {
           ]}
           onPress={() => setFilter('week')}
         >
-          <Text style={styles.filterText}>7 Hari</Text>
+          <Text style={styles.filterText}>Minggu</Text>
+        </Pressable>
+        <Pressable
+          style={[
+            styles.filterSegment,
+            filter === 'month' && styles.activeSegment
+          ]}
+          onPress={() => setFilter('month')}
+        >
+          <Text style={styles.filterText}>Bulan</Text>
         </Pressable>
       </View>
 
@@ -107,7 +116,7 @@ const History = () => {
               contentContainerStyle={styles.contentContainer}
             />
         ) : (
-          <Text>No data available</Text>
+          <Text style={styles.notFound}>Data tidak tersedia</Text>
         )}
       </View>
     
@@ -195,4 +204,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#000',
   },
+  notFound: {
+    fontSize: 18,
+    textAlign: 'center',
+    marginTop: 10,
+  }
 });
