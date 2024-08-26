@@ -1,21 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, FlatList, SafeAreaView, TouchableOpacity, Pressable, ActivityIndicator, Modal, Button  } from 'react-native';
-import { COLORS, ROUTES } from '../../constants';
-import { useNavigation } from '@react-navigation/native';
+import { StyleSheet, Text, View, FlatList, SafeAreaView, TouchableOpacity, Pressable, ActivityIndicator, Modal, Dimensions, ScrollView } from 'react-native';
+import { COLORS } from '../../constants';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import { LineChart } from 'react-native-chart-kit';
+import axios from 'axios';
 import { API_URL, fetchProtectedData } from '../../../api';
 
 const History = () => {
   const [uid, setUid] = useState(null);
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const navigation = useNavigation();
-  const [modalVisible, setModalVisible] = useState(false); // State untuk modal
+  const [modalVisible, setModalVisible] = useState(false);
   const [selectedSensor, setSelectedSensor] = useState(null);
+  const [GetData, setGetData] = useState([]);
   const [filter, setFilter] = useState('day');
+  const [modalLoading, setModalLoading] = useState(false); 
 
-  // Fetch UID once when the component mounts
+
   useEffect(() => {
     const fetchUid = async () => {
       try {
@@ -29,7 +31,6 @@ const History = () => {
     fetchUid();
   }, []);
 
-  // Fetch report data whenever the UID or filter changes
   useEffect(() => {
     if (uid) {
       const fetchReportData = async () => {
@@ -48,18 +49,38 @@ const History = () => {
     }
   }, [uid, filter]);
 
-  const openModal = (item) => {
-    setSelectedSensor(item); // Set data sensor yang dipilih
-    setModalVisible(true); // Buka modal
+  const fetchGetData = async (uid, filter) => {
+    try {
+      const response = await axios.get(`${API_URL}/get-data-date/${uid}`, {
+        params: { filter: filter },
+      });
+      if (Array.isArray(response.data) && response.data.length > 0) {
+        setGetData(response.data);
+      } else {
+        setGetData([]);
+      }
+    } catch (error) {
+      console.error('Error fetching sensor data:', error);
+      setGetData([]);
+    }
+  };
+
+  const openModal = async (sensorName) => {
+    setSelectedSensor(sensorName);
+    setModalLoading(true); 
+    setModalVisible(true);
+
+    await fetchGetData(uid, filter);
+    
+    setModalLoading(false); 
   };
 
   const renderItem = ({ item }) => {
     const values = reportData[item];
-
     return (
       <TouchableOpacity
         style={styles.itemContainer}
-        onPress={() => openModal(item)} // Buka modal saat kontainer diklik
+        onPress={() => openModal(item)}
       >
         <View style={styles.sensorContainer}>
           <Text style={styles.sensorText}>{item.toUpperCase()}</Text>
@@ -73,74 +94,119 @@ const History = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <LinearGradient
-        colors={['#0072FF', '#00C6FF']}
-        style={styles.headerGradient}
-      >
+      <LinearGradient colors={['#0072FF', '#00C6FF']} style={styles.headerGradient}>
         <View style={styles.headerContent}>
           <Icon name="history" size={30} color="#FFFFFF" style={styles.headerIcon} />
           <Text style={styles.headerText}>History</Text>
         </View>
       </LinearGradient>
+
       <View style={styles.filterContainer}>
-        <Pressable
-          style={[
-            styles.filterSegment,
-            filter === 'day' && styles.activeSegment
-          ]}
-          onPress={() => setFilter('day')}
-        >
-          <Text style={styles.filterText}>Hari</Text>
-        </Pressable>
-        <Pressable
-          style={[
-            styles.filterSegment,
-            filter === 'week' && styles.activeSegment
-          ]}
-          onPress={() => setFilter('week')}
-        >
-          <Text style={styles.filterText}>Minggu</Text>
-        </Pressable>
-        <Pressable
-          style={[
-            styles.filterSegment,
-            filter === 'month' && styles.activeSegment
-          ]}
-          onPress={() => setFilter('month')}
-        >
-          <Text style={styles.filterText}>Bulan</Text>
-        </Pressable>
+        {['day', 'week', 'month'].map((period) => (
+          <Pressable
+            key={period}
+            style={[styles.filterSegment, filter === period && styles.activeSegment]}
+            onPress={() => setFilter(period)}
+          >
+            <Text style={styles.filterText}>
+              {period === 'day' ? 'Hari' : period === 'week' ? 'Minggu' : 'Bulan'}
+            </Text>
+          </Pressable>
+        ))}
       </View>
 
       <View style={styles.contentContainer}>
         {loading ? (
           <ActivityIndicator size="large" color="#0072FF" />
         ) : reportData && !reportData.error ? (
-              <FlatList
-              data={Object.keys(reportData)}
-              renderItem={renderItem}
-              keyExtractor={(item) => item}
-              contentContainerStyle={styles.contentContainer}
-            />
+          <FlatList
+            data={Object.keys(reportData)}
+            renderItem={renderItem}
+            keyExtractor={(item) => item}
+            contentContainerStyle={styles.contentContainer}
+          />
         ) : (
           <Text style={styles.notFound}>Data belum tersedia</Text>
         )}
       </View>
 
-      {/* Modal untuk menampilkan detail sensor */}
+      {/* Modal to display sensor details */}
       <Modal
         animationType="slide"
         transparent={true}
         visible={modalVisible}
         onRequestClose={() => setModalVisible(false)}
       >
-        <View style={styles.modalContainer}>
+        <Pressable style={styles.modalContainer} onPress={() => setModalVisible(false)}>
           <View style={styles.modalContent}>
+            <TouchableOpacity style={styles.closeIcon} onPress={() => setModalVisible(false)}>
+              <Icon name="times" size={30} color="red" />
+            </TouchableOpacity>
+
             <Text style={styles.modalTitle}>{selectedSensor?.toUpperCase()}</Text>
-            <Text style={styles.modalText}>Detail informasi sensor akan ditampilkan di sini.</Text>
-            <Button title="Close" onPress={() => setModalVisible(false)} />
+
+            {modalLoading ? (
+              <ActivityIndicator size="large" color="#0072FF" />
+            ) : GetData.length > 0 ? (
+              <ScrollView horizontal={true} contentContainerStyle={styles.chartScrollContainer}>
+  <LineChart
+    data={{
+      labels: GetData.map((data) => data.timestamp),
+      datasets: [
+        {
+          data: GetData.map((data) => {
+            if (selectedSensor === 'temperature') return data.temperature || 0;
+            if (selectedSensor === 'pH') return data.pH || 0;
+            if (selectedSensor === 'TDS') return data.TDS || 0;
+            if (selectedSensor === 'turbidity') return data.turbidity || 0;
+          }),
+          color: () => '#0000ff', 
+          strokeWidth: 2, 
+        },
+      ],
+    }}
+    width={Dimensions.get('window').width * 2}
+    height={Dimensions.get('window').height * 0.5}
+    yAxisSuffix={selectedSensor === 'temperature' ? "°C" : ""}
+    chartConfig={{
+      backgroundColor: '#515689',
+      backgroundGradientFrom: '#6697a7',  
+      backgroundGradientTo: '#8ccdc2',
+      decimalPlaces: 2,
+      color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`, 
+      labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+      style: {
+        borderRadius: 16,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 5,
+        elevation: 4,
+      },
+      propsForDots: {
+        r: '3',  
+        strokeWidth: '1',
+        stroke: '#000080', 
+      },
+      propsForBackgroundLines: {
+        strokeDasharray: "", 
+      },
+    }}
+    withDots={true}
+    bezier={true} 
+    style={{
+      marginVertical: 8,
+      borderRadius: 10,
+      alignSelf: 'center',
+    }}
+  />
+
+              </ScrollView>
+            ) : (
+              <Text>Data tidak tersedia atau sedang diambil...</Text>
+            )}
           </View>
-        </View>
+        </Pressable>
       </Modal>
     </SafeAreaView>
   );
@@ -151,7 +217,7 @@ export default History;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5', 
+    backgroundColor: '#f5f5f5',
   },
   headerGradient: {
     paddingVertical: 20,
@@ -175,7 +241,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   contentContainer: {
-    paddingBottom: 100, 
+    paddingBottom: 100,
   },
   itemContainer: {
     backgroundColor: '#fff',
@@ -198,11 +264,6 @@ const styles = StyleSheet.create({
     fontSize: 17,
     color: COLORS.secondary,
   },
-  timestampText: {
-    fontSize: 18,
-    color: COLORS.grey,
-    marginTop: 8,
-  },
   filterContainer: {
     flexDirection: 'row',
     marginVertical: 10,
@@ -217,39 +278,49 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#e0e0e0', // Default inactive button color
+    backgroundColor: '#e0e0e0',
   },
   activeSegment: {
-    backgroundColor: '#fff', // Active button color
+    backgroundColor: '#fff',
   },
   filterText: {
     fontSize: 16,
-    color: '#000',
+    fontWeight: 'bold',
+    color: '#555',
   },
   notFound: {
-    fontSize: 18,
     textAlign: 'center',
-    marginTop: 10,
+    marginTop: 20,
+    fontSize: 18,
+    color: COLORS.primary,
   },
   modalContainer: {
     flex: 1,
-    justifyContent: 'flex-end',
+    justifyContent: 'center',
+    alignItems: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   modalContent: {
     backgroundColor: '#fff',
     padding: 20,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderRadius: 12,
     alignItems: 'center',
+    width: '90%',
+  },
+  closeIcon: {
+    alignSelf: 'flex-end',
   },
   modalTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    marginBottom: 10,
+    marginVertical: 15,
+    color: COLORS.primary,
   },
-  modalText: {
-    fontSize: 16,
-    marginBottom: 20,
+  chartContainer: {
+    paddingVertical: 20,
   },
+  chartScrollContainer: {
+    paddingVertical: 20,
+    alignItems: 'center', 
+  },  
 });
