@@ -2,14 +2,14 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import qs from 'qs'; // Tambahkan ini
 
-const API_URL = 'http://192.168.0.116:8000';
-const WS_BASE_URL = 'ws://192.168.0.116:8000';
+const API_URL = 'http://192.168.18.27:8000';
+const WS_BASE_URL = 'ws://192.168.18.27:8000';
 
 export { API_URL, WS_BASE_URL };
 
 export const login = async (email, password) => {
   try {
-    const response = await axios.post(`${API_URL}/token`, 
+    const response = await axios.post(`${API_URL}/user/login`, 
       qs.stringify({ username: email, password }), // Gunakan qs.stringify
       {
         headers: {
