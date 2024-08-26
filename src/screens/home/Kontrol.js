@@ -12,6 +12,7 @@ const Kontrol = () => {
   const wsRef = useRef(null);
   const reconnectAttemptsRef = useRef(0); // Counter for reconnect attempts
   const [loadingSwitch, setLoadingSwitch] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   // Fetch user data and set UID
   useEffect(() => {
@@ -20,9 +21,11 @@ const Kontrol = () => {
         const result = await fetchProtectedData();
         console.log('User data:', result);
         setUid(result.id); // Set UID after fetching user data
+        setLoading(false);
       } catch (e) {
         console.error('Failed to fetch data:', e);
         setError('Failed to fetch data');
+        setLoading(false);
       }
     };
 
@@ -146,9 +149,13 @@ useEffect(() => {
               onPress={() => handleSwitchChange(switchName)}
               disabled={loadingSwitch === switchName}
             >
-            <Text style={styles.switchStatus}>
-              {switchState[switchName] ? 'On' : 'Off'}
-            </Text>
+              {loadingSwitch === switchName ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <Text style={styles.switchStatus}>
+                  {switchState[switchName] ? 'On' : 'Off'}
+                </Text>
+              )}
             </TouchableOpacity>
           </View>
         ))}
