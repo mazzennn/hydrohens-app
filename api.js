@@ -2,8 +2,8 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import qs from 'qs'; // Tambahkan ini
 
-const API_URL = 'http://192.168.0.116:8000';
-const WS_BASE_URL = 'ws://192.168.0.116:8000';
+const API_URL = 'http://192.168.0.124:8000';
+const WS_BASE_URL = 'ws://192.168.0.124:8000';
 
 export { API_URL, WS_BASE_URL };
 
