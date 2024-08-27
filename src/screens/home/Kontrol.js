@@ -52,7 +52,7 @@ useEffect(() => {
       wsRef.current.close();
     }
 
-    const ws = new WebSocket(`${WS_BASE_URL}/ws/control/${uid}`);
+    const ws = new WebSocket(`${WS_BASE_URL}/ws/control/${uid}?source=aplikasi`);
     wsRef.current = ws;
 
     ws.onopen = () => {
@@ -63,9 +63,10 @@ useEffect(() => {
       console.log('Message received:', event.data);
       try {
         const receivedData = JSON.parse(event.data);
-        if (receivedData.switchState) {
-          setSwitchState(receivedData.switchState);
+        if (receivedData.data) {
+          setSwitchState(receivedData.data);
         }
+        console.log('Processed data:', receivedData);  // Log the received and processed data
       } catch (error) {
         console.error('Failed to parse message:', error);
         console.log('Received non-JSON message:', event.data);
