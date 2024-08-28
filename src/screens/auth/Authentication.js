@@ -22,7 +22,25 @@ const Authentication = ({ navigation }) => {
           });
 
           if (response.ok) {
-            navigation.replace('Home'); // Token valid, navigate to Home
+            // If valid, refresh the token
+            const refreshResponse = await fetch(`${API_URL}/refresh-token`, {
+              method: 'GET',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+              },
+            });
+
+            if (refreshResponse.ok) {
+              const data = await refreshResponse.json();
+              // Store the new token if provided
+              if (data.new_token) {
+                await AsyncStorage.setItem('access_token', data.new_token);
+              }
+              navigation.replace('Home'); // Token valid and refreshed, navigate to Home
+            } else {
+              Alert.alert("Session Expired", "Your session has expired. Please log in again.");
+              navigation.replace('AuthenticationStack'); // Error refreshing token, navigate to login
+            }
           } else {
             Alert.alert("Session Expired", "Your session has expired. Please log in again.");
             navigation.replace('AuthenticationStack'); // Token not valid, navigate to login

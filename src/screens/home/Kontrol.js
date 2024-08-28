@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, StyleSheet, Alert, TouchableOpacity, Text, ActivityIndicator, Animated } from 'react-native';
+import { View, StyleSheet, Alert, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import LinearGradient from 'react-native-linear-gradient'; // Impor LinearGradient
 import { COLORS } from '../../constants';
@@ -12,7 +12,7 @@ const Kontrol = () => {
   const wsRef = useRef(null);
   const reconnectAttemptsRef = useRef(0); // Counter for reconnect attempts
   const [loadingSwitch, setLoadingSwitch] = useState(null);
-  const scaleAnim = useRef(new Animated.Value(1)).current;
+  const [loading, setLoading] = useState(true);
 
   // Fetch user data and set UID
   useEffect(() => {
@@ -21,9 +21,11 @@ const Kontrol = () => {
         const result = await fetchProtectedData();
         console.log('User data:', result);
         setUid(result.id); // Set UID after fetching user data
+        setLoading(false);
       } catch (e) {
         console.error('Failed to fetch data:', e);
         setError('Failed to fetch data');
+        setLoading(false);
       }
     };
 
@@ -50,7 +52,7 @@ useEffect(() => {
       wsRef.current.close();
     }
 
-    const ws = new WebSocket(`${WS_BASE_URL}/ws/control/${uid}`);
+    const ws = new WebSocket(`${WS_BASE_URL}/ws/control/${uid}?source=aplikasi`);
     wsRef.current = ws;
 
     ws.onopen = () => {
@@ -61,9 +63,10 @@ useEffect(() => {
       console.log('Message received:', event.data);
       try {
         const receivedData = JSON.parse(event.data);
-        if (receivedData.switchState) {
-          setSwitchState(receivedData.switchState);
+        if (receivedData.data) {
+          setSwitchState(receivedData.data);
         }
+        console.log('Processed data:', receivedData);  // Log the received and processed data
       } catch (error) {
         console.error('Failed to parse message:', error);
         console.log('Received non-JSON message:', event.data);
@@ -101,21 +104,6 @@ useEffect(() => {
   const handleSwitchChange = (switchName) => {
     setLoadingSwitch(switchName); // Set loading state for the switch
 
-    // Start scale animation
-    Animated.spring(scaleAnim, {
-      toValue: 1.2,
-      friction: 2,
-      tension: 40,
-      useNativeDriver: true,
-    }).start(() => {
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        friction: 2,
-        tension: 40,
-        useNativeDriver: true,
-      }).start();
-    });
-
     setSwitchState((prevState) => {
       const newState = { ...prevState, [switchName]: !prevState[switchName] };
       if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
@@ -130,7 +118,7 @@ useEffect(() => {
     // Show alert for 3 seconds
     Alert.alert(
       "Switch Updated",
-      `Switch ${switchName.replace('switch', '')} is now ${!switchState[switchName] ? 'On' : 'Off'}`,
+      `Saklar ${switchName.replace('switch', '')} sekarang ${!switchState[switchName] ? 'On' : 'Off'}`,
       [{ text: "OK", onPress: () => console.log("Alert closed") }],
       { cancelable: false }
     );
@@ -138,7 +126,6 @@ useEffect(() => {
 
   return (
     <View style={styles.container}>
-      {/* Header with LinearGradient */}
       <LinearGradient
         colors={['#0072FF', '#00C6FF']}
         style={styles.headerGradient}
@@ -151,15 +138,9 @@ useEffect(() => {
 
       <View style={styles.switchContainer}>
         {['switch1', 'switch2', 'switch3', 'switch4', 'switch5', 'switch6'].map((switchName) => (
-          <Animated.View
-            key={switchName}
-            style={[
-              styles.buttonContainer,
-              {
-                transform: [{ scale: loadingSwitch === switchName ? scaleAnim : 1 }]
-              }
-            ]}
-          >
+          <View key={switchName} style={styles.buttonWrapper}>
+            <Icon name="tint" size={24} color="#000" />
+            <Text style={styles.switchLabel}>{`Saklar ${switchName.replace('switch', '')}`}</Text>
             <TouchableOpacity
               style={[
                 styles.button,
@@ -167,19 +148,17 @@ useEffect(() => {
                 loadingSwitch === switchName && styles.buttonLoading
               ]}
               onPress={() => handleSwitchChange(switchName)}
-              disabled={loadingSwitch === switchName} // Disable button while loading
+              disabled={loadingSwitch === switchName}
             >
-              <Icon name="tint" size={28} color="#fff" />
-              <View style={styles.buttonTextContainer}>
-                <Text style={styles.buttonText}>
-                  {`Switch ${switchName.replace('switch', '')}`}
-                </Text>
+              {loadingSwitch === switchName ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
                 <Text style={styles.switchStatus}>
                   {switchState[switchName] ? 'On' : 'Off'}
                 </Text>
-              </View>
+              )}
             </TouchableOpacity>
-          </Animated.View>
+          </View>
         ))}
       </View>
     </View>
@@ -218,16 +197,22 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     padding: 10,
   },
-  buttonContainer: {
+  buttonWrapper: {
     width: '40%',
     margin: '5%',
     aspectRatio: 1, // Ensures square buttons
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: 10,
-    elevation: 5, // Add slight shadow for modern look
-    backgroundColor: '#fff', // White background for modern appearance
+    elevation: 5,
+    backgroundColor: '#fff',
+    paddingVertical: 10,
+    borderWidth: 2, // Width of the border
+    borderColor: COLORS.gradientForm, // Color of the border
   },
   button: {
-    flex: 1,
+    width: '80%', // Smaller width for button
+    height: 40, // Fixed height for button
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
@@ -246,14 +231,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 8,
   },
-  buttonText: {
-    color: '#fff',
-    fontSize: 18,
+  switchLabel: {
+    color: '#000',
+    fontSize: 24,
     fontWeight: 'bold',
+    marginBottom: 8,
   },
   switchStatus: {
     color: '#fff',
-    fontSize: 20, // Adjusted to a more modern size
+    fontSize: 24, // Adjusted font size
     fontWeight: 'bold',
   },
 });
