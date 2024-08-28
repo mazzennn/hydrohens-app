@@ -104,7 +104,7 @@ const History = () => {
       <LinearGradient colors={['#0072FF', '#00C6FF']} style={styles.headerGradient}>
         <View style={styles.headerContent}>
           <Icon name="history" size={30} color="#FFFFFF" style={styles.headerIcon} />
-          <Text style={styles.headerText}>History</Text>
+          <Text style={styles.headerText}>Riwayat</Text>
         </View>
       </LinearGradient>
 

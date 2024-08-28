@@ -30,8 +30,8 @@ function BottomTabNavigator() {
         name={ROUTES.HOME_TAB}
         component={Home}
         options={{
-          tabBarLabel: 'Monitoring',
-          title: 'Monitoring',
+          tabBarLabel: 'Beranda',
+          title: 'Beranda',
           tabBarIcon: ({ color, focused }) => (
             <Image source={require('../assets/icons/homeicon.jpg')} style={{ height: 27, width: 27 }} />
           ),

@@ -126,7 +126,7 @@ const Home = () => {
         </View>
         <View style={styles.dataContainer}>
           <Text style={styles.latestQuality}>
-            {latestData.quality !== null && latestData.quality !== undefined ? `Indeks Kelayakan: ${latestData.quality.toFixed(2)}` : 'Quality: -'}
+            {latestData.quality !== null && latestData.quality !== undefined ? `Indeks Kelayakan: ${latestData.quality.toFixed(2)}` : 'Indeks Kelayakan: -'}
           </Text>
           <View style={styles.row}>
             <View style={styles.card}>
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
   },
   card: {
     width: width * 0.4,
-    backgroundColor: '#004d40',
+    backgroundColor: 'black',
     borderRadius: 10,
     padding: 16,
     alignItems: 'center',
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center', 
     marginVertical: 20,
-    backgroundColor: '#004d40',
+    backgroundColor: 'black',
     borderRadius: 10,
     padding: 20, 
     marginHorizontal: 10, 
