@@ -145,11 +145,11 @@ const Home = () => {
           <View style={styles.row}>
             <View style={styles.card}>
               <Text style={styles.cardTitle}>Water Flow</Text>
-              <Text style={styles.cardValue}>30 %</Text>
+              <Text style={styles.cardValue}>-</Text>
             </View>
             <View style={styles.card}>
               <Text style={styles.cardTitle}>Ketinggian Air</Text>
-              <Text style={styles.cardValue}>30 %</Text>
+              <Text style={styles.cardValue}>-</Text>
             </View>
           </View>
           <View style={styles.row}>
