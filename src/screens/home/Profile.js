@@ -6,11 +6,18 @@ import { ProfileContext } from './ProfileContext';
 import { fetchProtectedData } from '../../../api';
 import LinearGradient from 'react-native-linear-gradient'; 
 import Icon from 'react-native-vector-icons/Ionicons';
+import Clipboard from '@react-native-clipboard/clipboard';
+
 
 const Profile = ({ navigation }) => {
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [userUid, setUserUid] = useState('');
+
+  const copyToClipboard = (text) => {
+    Clipboard.setString(text);
+    Alert.alert("UID Copied", "UID telah disalin ke clipboard.");
+  };
 
   useEffect(() => {
     const getData = async () => {
@@ -92,7 +99,16 @@ const Profile = ({ navigation }) => {
               </View>
               <View style={styles.infoContainer}>
                 <Text style={styles.label}>UID</Text>
-                <Text style={styles.data}>{userData.id}</Text>
+                <View style={styles.uidContainer}>
+                  <Text style={styles.data}>{userData.id}</Text>
+                  <TouchableOpacity 
+                    onPress={() => copyToClipboard(userData.id)} 
+                    style={styles.copyButton}
+                  >
+                    <Icon name="copy-outline" size={20} color="#0072FF" />
+                    <Text style={styles.copyButtonText}>Copy</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
           ) : (
@@ -210,5 +226,23 @@ const styles = StyleSheet.create({
   },
   logoutButton: {
     backgroundColor: '#FF3B30',
+  },
+  uidContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  copyButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 5,
+    backgroundColor: '#E0E0E0',
+    borderRadius: 5,
+    marginLeft: 10,
+  },
+  copyButtonText: {
+    fontSize: 14,
+    color: '#0072FF',
+    marginLeft: 5,
   },
 });
