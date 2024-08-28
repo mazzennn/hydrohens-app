@@ -63,7 +63,7 @@ const History = () => {
         setGetData(transformedData);
         console.log(transformedData);
       } else {
-        setGetData([]);
+        setGetData([]); // Pastikan array kosong saat tidak ada data
       }
     } catch (error) {
       console.error('Error fetching sensor data:', error);
@@ -74,13 +74,13 @@ const History = () => {
 
   const openModal = async (sensorName) => {
     setSelectedSensor(sensorName);
-    setModalLoading(true); 
+    setModalLoading(true);
     setModalVisible(true);
-
+  
     await fetchGetData(uid, filter);
-    
-    setModalLoading(false); 
-  };
+  
+    setModalLoading(false);
+  };  
 
   const renderItem = ({ item }) => {
     const values = reportData[item];
