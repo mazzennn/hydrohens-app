@@ -51,11 +51,17 @@ const History = () => {
 
   const fetchGetData = async (uid, filter) => {
     try {
-      const response = await axios.get(`${API_URL}/get-data-date/${uid}`, {
+      const response = await axios.get(`${API_URL}/report-data-graph/${uid}`, {
         params: { filter: filter },
       });
-      if (Array.isArray(response.data) && response.data.length > 0) {
-        setGetData(response.data);
+      
+      if (response.data && typeof response.data === 'object') {
+        const transformedData = Object.entries(response.data).map(([date, values]) => ({
+          date,
+          ...values,
+        }));
+        setGetData(transformedData);
+        console.log(transformedData);
       } else {
         setGetData([]);
       }
@@ -64,6 +70,7 @@ const History = () => {
       setGetData([]);
     }
   };
+  
 
   const openModal = async (sensorName) => {
     setSelectedSensor(sensorName);
@@ -149,57 +156,57 @@ const History = () => {
               <ActivityIndicator size="large" color="#0072FF" />
             ) : GetData.length > 0 ? (
               <ScrollView horizontal={true} contentContainerStyle={styles.chartScrollContainer}>
-  <LineChart
-    data={{
-      labels: GetData.map((data) => data.timestamp),
-      datasets: [
-        {
-          data: GetData.map((data) => {
-            if (selectedSensor === 'temperature') return data.temperature || 0;
-            if (selectedSensor === 'pH') return data.pH || 0;
-            if (selectedSensor === 'TDS') return data.TDS || 0;
-            if (selectedSensor === 'turbidity') return data.turbidity || 0;
-          }),
-          color: () => '#0000ff', 
-          strokeWidth: 2, 
-        },
-      ],
-    }}
-    width={Dimensions.get('window').width * 2}
-    height={Dimensions.get('window').height * 0.5}
-    yAxisSuffix={selectedSensor === 'temperature' ? "°C" : ""}
-    chartConfig={{
-      backgroundColor: '#515689',
-      backgroundGradientFrom: '#6697a7',  
-      backgroundGradientTo: '#8ccdc2',
-      decimalPlaces: 2,
-      color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`, 
-      labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-      style: {
-        borderRadius: 16,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 5,
-        elevation: 4,
-      },
-      propsForDots: {
-        r: '3',  
-        strokeWidth: '1',
-        stroke: '#000080', 
-      },
-      propsForBackgroundLines: {
-        strokeDasharray: "", 
-      },
-    }}
-    withDots={true}
-    bezier={true} 
-    style={{
-      marginVertical: 8,
-      borderRadius: 10,
-      alignSelf: 'center',
-    }}
-  />
+              <LineChart
+                data={{
+                  labels: GetData.map((data) => data.date), // Use 'date' if that's your key for the date
+                  datasets: [
+                    {
+                      data: GetData.map((data) => {
+                        if (selectedSensor === 'temperature') return data.temperature || 0;
+                        if (selectedSensor === 'pH') return data.pH || 0;
+                        if (selectedSensor === 'TDS') return data.TDS || 0;
+                        if (selectedSensor === 'turbidity') return data.turbidity || 0;
+                      }),
+                      color: () => '#0000ff', 
+                      strokeWidth: 2, 
+                    },
+                  ],
+                }}
+                width={Dimensions.get('window').width * 0.9} // Adjusted to fit better on screen
+                height={Dimensions.get('window').height * 0.5}
+                yAxisSuffix={selectedSensor === 'temperature' ? "°C" : ""}
+                chartConfig={{
+                  backgroundColor: '#515689',
+                  backgroundGradientFrom: '#6697a7',  
+                  backgroundGradientTo: '#8ccdc2',
+                  decimalPlaces: 2,
+                  color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`, 
+                  labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+                  style: {
+                    borderRadius: 16,
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 4 },
+                    shadowOpacity: 0.3,
+                    shadowRadius: 5,
+                    elevation: 4,
+                  },
+                  propsForDots: {
+                    r: '3',  
+                    strokeWidth: '1',
+                    stroke: '#000080', 
+                  },
+                  propsForBackgroundLines: {
+                    strokeDasharray: "", 
+                  },
+                }}
+                withDots={true}
+                bezier={true} 
+                style={{
+                  marginVertical: 8,
+                  borderRadius: 10,
+                  alignSelf: 'center',
+                }}
+              />
 
               </ScrollView>
             ) : (
