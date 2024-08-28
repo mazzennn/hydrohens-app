@@ -51,29 +51,29 @@ const History = () => {
 
   const fetchGetData = async (uid, filter) => {
     try {
-      const response = await axios.get(`${API_URL}/get-data-date/${uid}`, {
+      const response = await axios.get(`${API_URL}/report-data-filter/${uid}`, {
         params: { filter: filter },
       });
       if (Array.isArray(response.data) && response.data.length > 0) {
         setGetData(response.data);
       } else {
-        setGetData([]);
+        setGetData([]); // Pastikan array kosong saat tidak ada data
       }
     } catch (error) {
       console.error('Error fetching sensor data:', error);
       setGetData([]);
     }
-  };
+  };  
 
   const openModal = async (sensorName) => {
     setSelectedSensor(sensorName);
-    setModalLoading(true); 
+    setModalLoading(true);
     setModalVisible(true);
-
+  
     await fetchGetData(uid, filter);
-    
-    setModalLoading(false); 
-  };
+  
+    setModalLoading(false);
+  };  
 
   const renderItem = ({ item }) => {
     const values = reportData[item];
@@ -151,7 +151,11 @@ const History = () => {
               <ScrollView horizontal={true} contentContainerStyle={styles.chartScrollContainer}>
   <LineChart
     data={{
-      labels: GetData.map((data) => data.timestamp),
+      labels: GetData.map((data) => {
+        // Format timestamp menjadi string yang dapat dibaca
+        const date = new Date(data.timestamp);
+        return `${date.getHours()}:${date.getMinutes()}`;
+      }),
       datasets: [
         {
           data: GetData.map((data) => {
@@ -159,21 +163,22 @@ const History = () => {
             if (selectedSensor === 'pH') return data.pH || 0;
             if (selectedSensor === 'TDS') return data.TDS || 0;
             if (selectedSensor === 'turbidity') return data.turbidity || 0;
+            return 0; // Default value if sensor not matched
           }),
-          color: () => '#0000ff', 
-          strokeWidth: 2, 
+          color: () => '#0000ff', // Warna garis
+          strokeWidth: 2, // Ketebalan garis
         },
       ],
     }}
-    width={Dimensions.get('window').width * 2}
-    height={Dimensions.get('window').height * 0.5}
+    width={Dimensions.get('window').width * 2} // Lebar grafik
+    height={Dimensions.get('window').height * 0.5} // Tinggi grafik
     yAxisSuffix={selectedSensor === 'temperature' ? "°C" : ""}
     chartConfig={{
       backgroundColor: '#515689',
-      backgroundGradientFrom: '#6697a7',  
+      backgroundGradientFrom: '#6697a7',
       backgroundGradientTo: '#8ccdc2',
       decimalPlaces: 2,
-      color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`, 
+      color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
       labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
       style: {
         borderRadius: 16,
@@ -184,23 +189,22 @@ const History = () => {
         elevation: 4,
       },
       propsForDots: {
-        r: '3',  
+        r: '3',
         strokeWidth: '1',
-        stroke: '#000080', 
+        stroke: '#000080',
       },
       propsForBackgroundLines: {
-        strokeDasharray: "", 
+        strokeDasharray: "",
       },
     }}
     withDots={true}
-    bezier={true} 
+    bezier={true}
     style={{
       marginVertical: 8,
       borderRadius: 10,
       alignSelf: 'center',
     }}
   />
-
               </ScrollView>
             ) : (
               <Text>Data tidak tersedia atau sedang diambil...</Text>
