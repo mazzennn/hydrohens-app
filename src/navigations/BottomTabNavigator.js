@@ -52,8 +52,8 @@ function BottomTabNavigator() {
         name={ROUTES.HISTORY}
         component={History}
         options={{
-          tabBarLabel: 'History',
-          title: 'History',
+          tabBarLabel: 'Riwayat',
+          title: 'Riwayat',
           tabBarIcon: ({ color }) => (
             <Image source={require('../assets/icons/jam-icon.png')} style={{ height: 27, width: 27 }} />
           ),

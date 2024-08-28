@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { StyleSheet, Text, SafeAreaView, TouchableOpacity, ScrollView, Image, View, ActivityIndicator } from 'react-native';
+import { StyleSheet, Text, SafeAreaView, TouchableOpacity, ScrollView, Image, View, ActivityIndicator, Alert } from 'react-native';
 import { COLORS, ROUTES } from '../../constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ProfileContext } from './ProfileContext';
@@ -36,6 +36,24 @@ const Profile = ({ navigation }) => {
     } catch (error) {
       console.error('Logout failed', error);
     }
+  };
+
+  const confirmLogout = () => {
+    Alert.alert(
+      "Konfirmasi Keluar Aplikasi",
+      "Apakah kamu yakin ingin keluar aplikasi?",
+      [
+        {
+          text: "Batal",
+          style: "cancel",
+        },
+        {
+          text: "Iya",
+          onPress: handleLogout,
+        },
+      ],
+      { cancelable: true }
+    );
   };
 
   const { profileImage } = useContext(ProfileContext);
@@ -78,7 +96,7 @@ const Profile = ({ navigation }) => {
               </View>
             </View>
           ) : (
-            <Text style={styles.noDataText}>No user data found.</Text>
+            <Text style={styles.noDataText}>Tidak ada data pengguna yang terdeteksi.</Text>
           )}
         </ScrollView>
       )}
@@ -88,14 +106,14 @@ const Profile = ({ navigation }) => {
           onPress={() => navigation.navigate('EditProfile')}
           style={styles.button}
         >
-          <Text style={styles.buttonText}>Edit Profile</Text>
+          <Text style={styles.buttonText}>Edit Profilmu</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={handleLogout}
+          onPress={confirmLogout}
           style={[styles.button, styles.logoutButton]}
           activeOpacity={0.8}
         >
-          <Text style={styles.buttonText}>Log out</Text>
+          <Text style={styles.buttonText}>Keluar</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>

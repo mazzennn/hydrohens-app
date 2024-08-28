@@ -126,7 +126,7 @@ const Home = () => {
         </View>
         <View style={styles.dataContainer}>
           <Text style={styles.latestQuality}>
-            {latestData.quality !== null ? `Quality: ${latestData.quality}` : 'Quality: -'}
+            {latestData.quality !== null && latestData.quality !== undefined ? `Indeks Kelayakan: ${latestData.quality.toFixed(2)}` : 'Quality: -'}
           </Text>
           <View style={styles.row}>
             <View style={styles.card}>
@@ -138,21 +138,21 @@ const Home = () => {
             <View style={styles.card}>
               <Text style={styles.cardTitle}>TDS</Text>
               <Text style={styles.cardValue}>
-                {latestData.TDS !== null ? `${latestData.TDS}` : '-'}
+                {latestData.TDS !== null ? `${latestData.TDS} ppm` : '-'}
               </Text>
             </View>
           </View>
           <View style={styles.row}>
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>Turbidity</Text>
+              <Text style={styles.cardTitle}>Kekeruhan Air</Text>
               <Text style={styles.cardValue}>
-                {latestData.turbidity !== null ? `${latestData.turbidity}` : '-'}
+                {latestData.turbidity !== null ? `${latestData.turbidity} NTU` : '-'}
               </Text>
             </View>
             <View style={styles.card}>
               <Text style={styles.cardTitle}>Suhu</Text>
               <Text style={styles.cardValue}>
-                {latestData.temperature !== null ? `${latestData.temperature}` : '-'}
+                {latestData.temperature !== null ? `${latestData.temperature} °C ` : '-'}
               </Text>
             </View>
           </View>
