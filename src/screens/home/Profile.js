@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { StyleSheet, Text, SafeAreaView, TouchableOpacity, ScrollView, Image, View, ActivityIndicator, Alert } from 'react-native';
+import { StyleSheet, Text, SafeAreaView, TouchableOpacity, ScrollView, Image, View, ActivityIndicator, ToastAndroid } from 'react-native';
 import { COLORS, ROUTES } from '../../constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ProfileContext } from './ProfileContext';
@@ -8,7 +8,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Clipboard from '@react-native-clipboard/clipboard';
 
-
 const Profile = ({ navigation }) => {
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -16,7 +15,7 @@ const Profile = ({ navigation }) => {
 
   const copyToClipboard = (text) => {
     Clipboard.setString(text);
-    Alert.alert("UID Copied", "UID telah disalin ke clipboard.");
+    ToastAndroid.show("UID telah disalin ke clipboard.", ToastAndroid.SHORT);
   };
 
   useEffect(() => {
@@ -72,7 +71,7 @@ const Profile = ({ navigation }) => {
         style={styles.headerGradient}
       >
         <View style={styles.headerContent}>
-        <Icon name="key-outline" size={30} color="#FFFFFF" style={styles.headerIcon} />
+          <Icon name="key-outline" size={30} color="#FFFFFF" style={styles.headerIcon} />
           <Text style={styles.headerText}>Profil</Text>
         </View>
       </LinearGradient>
@@ -106,7 +105,7 @@ const Profile = ({ navigation }) => {
                     style={styles.copyButton}
                   >
                     <Icon name="copy-outline" size={20} color="#0072FF" />
-                    <Text style={styles.copyButtonText}>Copy</Text>
+                    <Text style={styles.copyButtonText}>Salin</Text>
                   </TouchableOpacity>
                 </View>
               </View>
