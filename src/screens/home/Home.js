@@ -144,16 +144,6 @@ const Home = () => {
           </View>
           <View style={styles.row}>
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>Water Flow</Text>
-              <Text style={styles.cardValue}>-</Text>
-            </View>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Ketinggian Air</Text>
-              <Text style={styles.cardValue}>-</Text>
-            </View>
-          </View>
-          <View style={styles.row}>
-            <View style={styles.card}>
               <Text style={styles.cardTitle}>Turbidity</Text>
               <Text style={styles.cardValue}>
                 {latestData.turbidity !== null ? `${latestData.turbidity}` : '-'}
@@ -164,6 +154,36 @@ const Home = () => {
               <Text style={styles.cardValue}>
                 {latestData.temperature !== null ? `${latestData.temperature}` : '-'}
               </Text>
+            </View>
+          </View>
+          <View style={styles.row}>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Aliran Air</Text>
+              <Text style={styles.cardValue}>-</Text>
+            </View>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Tinggi air Tangki</Text>
+              <Text style={styles.cardValue}>-</Text>
+            </View>
+          </View>
+          <View style={styles.row}>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Tinggi Katup A</Text>
+              <Text style={styles.cardValue}>-</Text>
+            </View>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Tinggi Katup B</Text>
+              <Text style={styles.cardValue}>-</Text>
+            </View>
+          </View>
+          <View style={styles.row}>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Tinggi Katup C</Text>
+              <Text style={styles.cardValue}>-</Text>
+            </View>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Tinggi Katup D</Text>
+              <Text style={styles.cardValue}>-</Text>
             </View>
           </View>
         </View>
@@ -202,6 +222,7 @@ const styles = StyleSheet.create({
   },
   scrollContainer: {
     flexGrow: 1,
+    paddingBottom: 80,
     padding: 16,
   },
   weatherContainer: {
