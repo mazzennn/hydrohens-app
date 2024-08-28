@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, FlatList, SafeAreaView, TouchableOpacity, Pressable, ActivityIndicator, Modal, Dimensions, ScrollView } from 'react-native';
+import { StyleSheet, Text, View, FlatList, SafeAreaView, TouchableOpacity, Pressable, ActivityIndicator, Modal, Dimensions, ScrollView, TouchableWithoutFeedback} from 'react-native';
 import { COLORS } from '../../constants';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/FontAwesome';
@@ -63,7 +63,7 @@ const History = () => {
         setGetData(transformedData);
         console.log(transformedData);
       } else {
-        setGetData([]); // Pastikan array kosong saat tidak ada data
+        setGetData([]); 
       }
     } catch (error) {
       console.error('Error fetching sensor data:', error);
@@ -137,83 +137,94 @@ const History = () => {
         )}
       </View>
 
-      {/* Modal to display sensor details */}
       <Modal
         animationType="slide"
         transparent={true}
         visible={modalVisible}
         onRequestClose={() => setModalVisible(false)}
       >
-        <Pressable style={styles.modalContainer} onPress={() => setModalVisible(false)}>
-          <View style={styles.modalContent}>
-            <TouchableOpacity style={styles.closeIcon} onPress={() => setModalVisible(false)}>
-              <Icon name="times" size={30} color="red" />
-            </TouchableOpacity>
+        <TouchableWithoutFeedback onPress={() => setModalVisible(false)}>
+          <View style={styles.modalContainer}>
+            <TouchableWithoutFeedback onPress={() => {}}>
+              <View style={styles.modalContent}>
+                <TouchableOpacity style={styles.closeIcon} onPress={() => setModalVisible(false)}>
+                  <Icon name="times" size={30} color="red" />
+                </TouchableOpacity>
 
-            <Text style={styles.modalTitle}>{selectedSensor?.toUpperCase()}</Text>
+                <Text style={styles.modalTitle}>{selectedSensor?.toUpperCase()}</Text>
 
-            {modalLoading ? (
-              <ActivityIndicator size="large" color="#0072FF" />
-            ) : GetData.length > 0 ? (
-              <ScrollView horizontal={true} contentContainerStyle={styles.chartScrollContainer}>
-              <LineChart
-                data={{
-                  labels: GetData.map((data) => data.date), // Use 'date' if that's your key for the date
-                  datasets: [
-                    {
-                      data: GetData.map((data) => {
-                        if (selectedSensor === 'temperature') return data.temperature || 0;
-                        if (selectedSensor === 'pH') return data.pH || 0;
-                        if (selectedSensor === 'TDS') return data.TDS || 0;
-                        if (selectedSensor === 'turbidity') return data.turbidity || 0;
-                      }),
-                      color: () => '#0000ff', 
-                      strokeWidth: 2, 
-                    },
-                  ],
-                }}
-                width={Dimensions.get('window').width * 0.9} // Adjusted to fit better on screen
-                height={Dimensions.get('window').height * 0.5}
-                yAxisSuffix={selectedSensor === 'temperature' ? "°C" : ""}
-                chartConfig={{
-                  backgroundColor: '#515689',
-                  backgroundGradientFrom: '#6697a7',  
-                  backgroundGradientTo: '#8ccdc2',
-                  decimalPlaces: 2,
-                  color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`, 
-                  labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-                  style: {
-                    borderRadius: 16,
-                    shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 4 },
-                    shadowOpacity: 0.3,
-                    shadowRadius: 5,
-                    elevation: 4,
-                  },
-                  propsForDots: {
-                    r: '3',  
-                    strokeWidth: '1',
-                    stroke: '#000080', 
-                  },
-                  propsForBackgroundLines: {
-                    strokeDasharray: "", 
-                  },
-                }}
-                withDots={true}
-                bezier={true} 
-                style={{
-                  marginVertical: 8,
-                  borderRadius: 10,
-                  alignSelf: 'center',
-                }}
-              />
-
-              </ScrollView>
-            ) : (
-              <Text>Data tidak tersedia atau sedang diambil...</Text>
-            )}
+                {modalLoading ? (
+                  <ActivityIndicator size="large" color="#0072FF" />
+                ) : GetData.length > 0 ? (
+                  <ScrollView horizontal={true} contentContainerStyle={styles.chartScrollContainer}>
+                    <LineChart
+                      data={{
+                        labels: GetData.map((data) => data.date),
+                        datasets: [
+                          {
+                            data: GetData.map((data) => {
+                              if (selectedSensor === 'temperature') return data.temperature || 0;
+                              if (selectedSensor === 'pH') return data.pH || 0;
+                              if (selectedSensor === 'TDS') return data.TDS || 0;
+                              if (selectedSensor === 'turbidity') return data.turbidity || 0;
+                            }),
+                            color: () => '#0000ff',
+                            strokeWidth: 2,
+                          },
+                        ],
+                      }}
+                      width={Dimensions.get('window').width * 0.9}
+                      height={Dimensions.get('window').height * 0.5}
+                      yAxisSuffix={selectedSensor === 'temperature' ? "°C" : ""}
+                      chartConfig={{
+                        backgroundColor: '#515689',
+                        backgroundGradientFrom: '#6697a7',
+                        backgroundGradientTo: '#8ccdc2',
+                        decimalPlaces: 2,
+                        color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+                        labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+                        style: {
+                          borderRadius: 16,
+                          shadowColor: '#000',
+                          shadowOffset: { width: 0, height: 4 },
+                          shadowOpacity: 0.3,
+                          shadowRadius: 5,
+                          elevation: 4,
+                        },
+                        propsForDots: {
+                          r: '3',
+                          strokeWidth: '1',
+                          stroke: '#000080',
+                        },
+                        propsForBackgroundLines: {
+                          strokeDasharray: "",
+                        },
+                      }}
+                      withDots={true}
+                      bezier={true}
+                      fromZero={true}
+                      style={{
+                        marginVertical: 8,
+                        borderRadius: 10,
+                        alignSelf: 'center',
+                      }}
+                      xLabelsOffset={10} 
+                      yLabelsOffset={10} 
+                      withVerticalLabels={true}
+                      withHorizontalLabels={true}
+                      formatXLabel={(value) => {
+                        const index = GetData.findIndex(data => data.date === value);
+                        return index % 2 === 0 ? value : ''; 
+                      }}
+                    />
+                  </ScrollView>
+                ) : (
+                  <Text>Data tidak tersedia atau sedang diambil...</Text>
+                )}
+              </View>
+            </TouchableWithoutFeedback>
           </View>
-        </Pressable>
+        </TouchableWithoutFeedback>
       </Modal>
     </SafeAreaView>
   );
