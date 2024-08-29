@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, StyleSheet, Alert, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
-import LinearGradient from 'react-native-linear-gradient'; // Impor LinearGradient
+import LinearGradient from 'react-native-linear-gradient';
 import { COLORS } from '../../constants';
 import { fetchProtectedData, WS_BASE_URL, fetchSwitchStatus } from '../../../api';
 
@@ -9,18 +9,18 @@ const Kontrol = () => {
   const [uid, setUid] = useState(null);
   const [error, setError] = useState(null);
   const [switchState, setSwitchState] = useState({});
+  const [isSmartDrinkerAutomatic, setIsSmartDrinkerAutomatic] = useState(false); // State for Smart Drinker mode
   const wsRef = useRef(null);
-  const reconnectAttemptsRef = useRef(0); // Counter for reconnect attempts
+  const reconnectAttemptsRef = useRef(0);
   const [loadingSwitch, setLoadingSwitch] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Fetch user data and set UID
   useEffect(() => {
     const getData = async () => {
       try {
         const result = await fetchProtectedData();
         console.log('User data:', result);
-        setUid(result.id); // Set UID after fetching user data
+        setUid(result.id);
         setLoading(false);
       } catch (e) {
         console.error('Failed to fetch data:', e);
@@ -35,74 +35,69 @@ const Kontrol = () => {
   useEffect(() => {
     if (uid) {
       fetchSwitchStatus(uid)
-        .then((data) => setSwitchState(data)) // Data langsung berisi status switch
+        .then((data) => setSwitchState(data))
         .catch((error) => setError('Failed to fetch switch status'));
     }
   }, [uid]);
 
-// WebSocket connection logic
-useEffect(() => {
-  let isActive = true;  // Flag to track if component is still active
+  useEffect(() => {
+    let isActive = true;
 
-  const connectWebSocket = () => {
-    if (!uid) return;
+    const connectWebSocket = () => {
+      if (!uid) return;
 
-    // Ensure only one WebSocket connection at a time
-    if (wsRef.current) {
-      wsRef.current.close();
-    }
+      if (wsRef.current) {
+        wsRef.current.close();
+      }
 
-    const ws = new WebSocket(`${WS_BASE_URL}/ws/control/${uid}?source=aplikasi`);
-    wsRef.current = ws;
+      const ws = new WebSocket(`${WS_BASE_URL}/ws/control/${uid}?source=aplikasi`);
+      wsRef.current = ws;
 
-    ws.onopen = () => {
-      console.log('WebSocket connected');
-    };
+      ws.onopen = () => {
+        console.log('WebSocket connected');
+      };
 
-    ws.onmessage = (event) => {
-      console.log('Message received:', event.data);
-      try {
-        const receivedData = JSON.parse(event.data);
-        if (receivedData.data) {
-          setSwitchState(receivedData.data);
+      ws.onmessage = (event) => {
+        console.log('Message received:', event.data);
+        try {
+          const receivedData = JSON.parse(event.data);
+          if (receivedData.data) {
+            setSwitchState(receivedData.data);
+          }
+          console.log('Processed data:', receivedData);
+        } catch (error) {
+          console.error('Failed to parse message:', error);
+          console.log('Received non-JSON message:', event.data);
         }
-        console.log('Processed data:', receivedData);  // Log the received and processed data
-      } catch (error) {
-        console.error('Failed to parse message:', error);
-        console.log('Received non-JSON message:', event.data);
-      }
+      };
+
+      ws.onerror = (error) => {
+        console.error('WebSocket error:', error);
+      };
+
+      ws.onclose = (event) => {
+        console.log('WebSocket closed, reconnecting...', event.reason);
+        if (isActive) {
+          setTimeout(connectWebSocket, 3000);
+        }
+      };
     };
 
-    ws.onerror = (error) => {
-      console.error('WebSocket error:', error);
-    };
-
-    ws.onclose = (event) => {
-      console.log('WebSocket closed, reconnecting...', event.reason);
-      if (isActive) {
-        setTimeout(connectWebSocket, 3000); // Reconnect after 3 seconds
-      }
-    };
-  };
-
-  if (uid) {
-    connectWebSocket();
-  }
-
-  return () => {
-    // Cleanup on component unmount or uid change
-    isActive = false;
-    if (wsRef.current) {
-      wsRef.current.close();
-      wsRef.current = null;
+    if (uid) {
+      connectWebSocket();
     }
-  };
-}, [uid]);
 
+    return () => {
+      isActive = false;
+      if (wsRef.current) {
+        wsRef.current.close();
+        wsRef.current = null;
+      }
+    };
+  }, [uid]);
 
-  // Handle switch state changes and send updates via WebSocket
   const handleSwitchChange = (switchName) => {
-    setLoadingSwitch(switchName); // Set loading state for the switch
+    setLoadingSwitch(switchName);
 
     setSwitchState((prevState) => {
       const newState = { ...prevState, [switchName]: !prevState[switchName] };
@@ -110,12 +105,10 @@ useEffect(() => {
         const message = { uid, ...newState };
         wsRef.current.send(JSON.stringify(message));
       }
-      // Reset loading state after 3 seconds
       setTimeout(() => setLoadingSwitch(null), 3000);
       return newState;
     });
 
-    // Show alert for 3 seconds
     Alert.alert(
       "Switch Updated",
       `Saklar ${switchName.replace('switch', '')} sekarang ${!switchState[switchName] ? 'On' : 'Off'}`,
@@ -136,6 +129,19 @@ useEffect(() => {
         </View>
       </LinearGradient>
 
+      {/* Toggle Button for Smart Drinker Mode */}
+      <View style={styles.modeToggleContainer}>
+        <Text style={styles.modeLabel}>Mode Smart Drinker: </Text>
+        <TouchableOpacity
+          style={[styles.modeToggleButton, isSmartDrinkerAutomatic ? styles.automaticMode : styles.manualMode]}
+          onPress={() => setIsSmartDrinkerAutomatic(!isSmartDrinkerAutomatic)}
+        >
+          <Text style={styles.modeToggleText}>
+            {isSmartDrinkerAutomatic ? 'Manual' : 'Otomatis'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+
       <View style={styles.switchContainer}>
         {['switch1', 'switch2', 'switch3', 'switch4', 'switch5', 'switch6'].map((switchName) => (
           <View key={switchName} style={styles.buttonWrapper}>
@@ -148,7 +154,7 @@ useEffect(() => {
                 loadingSwitch === switchName && styles.buttonLoading
               ]}
               onPress={() => handleSwitchChange(switchName)}
-              disabled={loadingSwitch === switchName}
+              disabled={!isSmartDrinkerAutomatic || loadingSwitch === switchName} 
             >
               {loadingSwitch === switchName ? (
                 <ActivityIndicator size="small" color="#fff" />
@@ -190,6 +196,33 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#FFFFFF',
   },
+  modeToggleContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 20,
+  },
+  modeLabel: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#000',
+  },
+  modeToggleButton: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 5,
+  },
+  automaticMode: {
+    backgroundColor: '#4CAF50',
+  },
+  manualMode: {
+    backgroundColor: '#f44336',
+  },
+  modeToggleText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
   switchContainer: {
     flex: 1,
     flexDirection: 'row',
@@ -200,36 +233,32 @@ const styles = StyleSheet.create({
   buttonWrapper: {
     width: '40%',
     margin: '5%',
-    aspectRatio: 1, // Ensures square buttons
+    aspectRatio: 1,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,
     elevation: 5,
     backgroundColor: '#fff',
     paddingVertical: 10,
-    borderWidth: 2, // Width of the border
-    borderColor: COLORS.gradientForm, // Color of the border
+    borderWidth: 2,
+    borderColor: COLORS.gradientForm,
   },
   button: {
-    width: '80%', // Smaller width for button
-    height: 40, // Fixed height for button
+    width: '80%',
+    height: 40,
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,
   },
   buttonOn: {
-    backgroundColor: '#4CAF50', // Modern green color
+    backgroundColor: '#4CAF50',
   },
   buttonOff: {
-    backgroundColor: '#f44336', // Modern red color
+    backgroundColor: '#f44336',
   },
   buttonLoading: {
-    backgroundColor: '#B0BEC5', // Grey color for loading state
-  },
-  buttonTextContainer: {
-    alignItems: 'center',
-    marginTop: 8,
+    backgroundColor: '#B0BEC5',
   },
   switchLabel: {
     color: '#000',
@@ -239,7 +268,7 @@ const styles = StyleSheet.create({
   },
   switchStatus: {
     color: '#fff',
-    fontSize: 24, // Adjusted font size
+    fontSize: 24,
     fontWeight: 'bold',
   },
 });
