@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { StyleSheet, Text, SafeAreaView, TouchableOpacity, ScrollView, Image, View, ActivityIndicator, ToastAndroid } from 'react-native';
+import { StyleSheet, Text, SafeAreaView, TouchableOpacity, ScrollView, Image, View, ActivityIndicator, ToastAndroid, Alert } from 'react-native';
 import { COLORS, ROUTES } from '../../constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ProfileContext } from './ProfileContext';
@@ -121,7 +121,7 @@ const Profile = ({ navigation }) => {
           onPress={() => navigation.navigate('EditProfile')}
           style={styles.button}
         >
-          <Text style={styles.buttonText}>Edit Profilmu</Text>
+          <Text style={styles.buttonText}>Ubah Profil</Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={confirmLogout}
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   buttonContainer: {
     width: '100%',
     alignItems: 'center',
-    marginBottom: 180,
+    marginBottom: 90,
   },
   button: {
     backgroundColor: COLORS.primary,

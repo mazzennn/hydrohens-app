@@ -21,9 +21,9 @@ function BottomTabNavigator() {
         backgroundColor: 'white',
         height: 60,
         position: 'absolute',
-        bottom: 16,
-        right: 16,
-        left: 16,
+        bottom: 10,
+        right: 0,
+        left: 0,
       }}
     >
       <Tab.Screen

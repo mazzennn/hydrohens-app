@@ -3,6 +3,8 @@ import { View, Text, TextInput, Image, StyleSheet, Alert, TouchableOpacity } fro
 import { launchImageLibrary } from 'react-native-image-picker';
 import { ProfileContext } from './ProfileContext'; // Pastikan path ini benar
 import Icon from 'react-native-vector-icons/Ionicons'; // Import Icon
+import { changePassword } from '../../../api';
+
 
 const EditProfile = ({ navigation }) => {
   const { profileImage, updateProfileImage } = useContext(ProfileContext);
@@ -27,15 +29,17 @@ const EditProfile = ({ navigation }) => {
     });
   };
 
-  const changePassword = () => {
-    if (!currentPassword || !newPassword) {
-      Alert.alert('Error', 'Please fill out both fields.');
-      return;
+  const handleChangePassword = async () => {
+    try {
+      const data = await changePassword(currentPassword, newPassword);
+      if (data.message === 'Password updated successfully'){
+        Alert.alert('Success', 'Password has been updated successfully');
+        navigation.navigate('Profile'); // Navigasi ke layar lain setelah sukses
+      }
+    } catch (error) {
+      Alert.alert('Error', error.detail || 'Something went wrong'); // Menampilkan pesan kesalahan
     }
-
-    // Implement your password change logic here
-    Alert.alert('Yeay', 'Password berhasil diubah');
-  };
+  }
 
   return (
     <View style={styles.container}>
@@ -66,7 +70,7 @@ const EditProfile = ({ navigation }) => {
           secureTextEntry
           style={styles.input}
         />
-        <TouchableOpacity style={styles.button} onPress={changePassword}>
+        <TouchableOpacity style={styles.button} onPress={handleChangePassword}>
           <Text style={styles.buttonText}>Ubah Password</Text>
         </TouchableOpacity>
       </View>
