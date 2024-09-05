@@ -15,8 +15,9 @@ function BottomTabNavigator() {
 
   return (
     <Tab.Navigator
-      inactiveColor='#BFCDDB'
+      inactiveColor='#98a3af'
       activeColor='#151515'
+      shifting={false}
       barStyle={{
         backgroundColor: 'white',
         height: 60,
@@ -33,7 +34,7 @@ function BottomTabNavigator() {
           tabBarLabel: 'Beranda',
           title: 'Beranda',
           tabBarIcon: ({ color, focused }) => (
-            <Image source={require('../assets/icons/homeicon.jpg')} style={{ height: 27, width: 27 }} />
+            <Icon name={focused ? 'home' : 'home-outline'} color={color} size={27} />
           ),
         }}
       />
@@ -43,8 +44,8 @@ function BottomTabNavigator() {
         options={{
           tabBarLabel: 'Kontrol',
           title: 'Kontrol',
-          tabBarIcon: ({ color }) => (
-            <Image source={require('../assets/icons/navigationicon.jpg')} style={{ height: 27, width: 27 }} />
+          tabBarIcon: ({ color, focused }) => (
+            <Icon name={focused ? 'settings' : 'settings-outline'} color={color} size={27} />
           ),
         }}
       />
@@ -54,8 +55,8 @@ function BottomTabNavigator() {
         options={{
           tabBarLabel: 'Riwayat',
           title: 'Riwayat',
-          tabBarIcon: ({ color }) => (
-            <Image source={require('../assets/icons/jam-icon.png')} style={{ height: 27, width: 27 }} />
+          tabBarIcon: ({ color, focused }) => (
+            <Icon name={focused ? 'time' : 'time-outline'} color={color} size={27} />
           ),
         }}
       />
@@ -66,8 +67,8 @@ function BottomTabNavigator() {
           tabBarLabel: 'Profil',
           title: 'Profil',
           headerShown: true,
-          tabBarIcon: ({ color }) => (
-            <Image source={require('../assets/icons/user.png')} style={{ height: 27, width: 27 }} />
+          tabBarIcon: ({ color, focused }) => (
+            <Icon name={focused ? 'person' : 'person-outline'} color={color} size={27} />
           ),
           headerRight: () => {
             return (
