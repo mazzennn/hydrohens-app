@@ -16,7 +16,7 @@ const Register = () => {
 
   const handleRegister = async () => {
     if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords Tidak Sesuai');
+      Alert.alert('Error', 'Password Tidak Sesuai');
       setError('Passwords do not match');
       return;
     }
@@ -70,6 +70,9 @@ const Register = () => {
             value={confirmPassword}
             onChangeText={text => setConfirmPassword(text)}
           />
+            <Text style={styles.infoText}>
+              *Password minimal <Text style={styles.boldText}>8 Karakter</Text>, mengandung <Text style={styles.boldText}>huruf kapital</Text>, dan <Text style={styles.boldText}>angka</Text>.
+            </Text>
         </View>
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -173,6 +176,14 @@ const styles = StyleSheet.create({
   footerText: {
     color: COLORS.gray,
     fontWeight: 'bold',
+  },
+  infoText: {
+    fontSize: 14,
+    color: '#555',
+  },
+  boldText: {
+    fontWeight: 'bold',
+    color: '#555',
   },
 });
 

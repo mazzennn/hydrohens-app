@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet, SafeAreaView, ScrollView, Dimensions, Animated } from 'react-native';
+import { View, Text, ActivityIndicator, StyleSheet, SafeAreaView, ScrollView, Dimensions, Animated, Pressable } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { COLORS } from '../../constants'; // Pastikan ini adalah jalur yang benar
-import { fetchProtectedData, WS_BASE_URL } from '../../../api'; // Pastikan ini adalah jalur yang benar
+import { fetchProtectedData, WS_BASE_URL } from '../../../api'; 
 import LinearGradient from 'react-native-linear-gradient';
+import MainPage from './MainPage';
+import AuxPage from './AuxPage';
 
-const { width } = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 const Home = () => {
   const [data, setData] = useState(null);
@@ -14,6 +16,9 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [location, setLocation] = useState('');
   const [userData, setUserData] = useState('');
+  const [sensorData, setSensorData] = useState({ main_sensors: {}, auxiliary_sensors: {} });
+
+  const [filter, setFilter] = useState('main'); // 'main' or 'aux'
   
   const fadeAnim = new Animated.Value(0);
 
@@ -47,6 +52,7 @@ const Home = () => {
         try {
           const receivedData = JSON.parse(event.data);
           setLatestData(receivedData);
+          setSensorData(receivedData);
         } catch (error) {
           console.error('Failed to parse message:', error);
         }
@@ -100,6 +106,10 @@ const Home = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
+        colors={[COLORS.gradientForm, '#f5f5f5']}
+        style={styles.gradientOverlay}
+      />
+      <LinearGradient
         colors={['#0072FF', '#00C6FF']}
         style={styles.headerGradient}
       >
@@ -128,63 +138,24 @@ const Home = () => {
           <Text style={styles.latestQuality}>
             {latestData.quality !== null && latestData.quality !== undefined ? `Indeks Kelayakan: ${latestData.quality.toFixed(2)}` : 'Indeks Kelayakan: -'}
           </Text>
-          <View style={styles.row}>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Tingkat pH</Text>
-              <Text style={styles.cardValue}>
-                {latestData.pH !== null ? `${latestData.pH}` : '-'}
-              </Text>
-            </View>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>TDS</Text>
-              <Text style={styles.cardValue}>
-                {latestData.TDS !== null ? `${latestData.TDS} ppm` : '-'}
-              </Text>
-            </View>
+          <View style={styles.filterContainer}>
+            {['main', 'aux'].map((type) => (
+              <Pressable
+                key={type}
+                style={styles.filterSegment}
+                onPress={() => setFilter(type)}
+              >
+                <Text style={styles.filterText}>{type === 'main' ? 'Sensor Utama' : 'Sensor Katup'}</Text>
+                {filter === type && <View style={styles.activeBorder} />}
+              </Pressable>
+            ))}
           </View>
-          <View style={styles.row}>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Kekeruhan Air</Text>
-              <Text style={styles.cardValue}>
-                {latestData.turbidity !== null ? `${latestData.turbidity} NTU` : '-'}
-              </Text>
-            </View>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Suhu</Text>
-              <Text style={styles.cardValue}>
-                {latestData.temperature !== null ? `${latestData.temperature} °C ` : '-'}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.row}>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Aliran Air</Text>
-              <Text style={styles.cardValue}>-</Text>
-            </View>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Tinggi air Tangki</Text>
-              <Text style={styles.cardValue}>-</Text>
-            </View>
-          </View>
-          <View style={styles.row}>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Tinggi Katup A</Text>
-              <Text style={styles.cardValue}>-</Text>
-            </View>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Tinggi Katup B</Text>
-              <Text style={styles.cardValue}>-</Text>
-            </View>
-          </View>
-          <View style={styles.row}>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Tinggi Katup C</Text>
-              <Text style={styles.cardValue}>-</Text>
-            </View>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Tinggi Katup D</Text>
-              <Text style={styles.cardValue}>-</Text>
-            </View>
+          <View style={styles.pageContainer}>
+            {filter === 'main' ? (
+              <MainPage data={sensorData.main_sensors} />
+            ) : (
+              <AuxPage data={sensorData.auxiliary_sensors} />
+            )}
           </View>
         </View>
       </ScrollView>
@@ -198,6 +169,14 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
+  },
+  gradientOverlay: {
+    position: 'absolute', // Membuat gradien tetap di atas
+    top: 50,
+    left: 0,
+    right: 0,
+    height: height * 0.2, // Hanya mencakup 20% dari layar (sesuaikan sesuai keinginan)
+    zIndex: -1, // Pastikan gradien muncul di atas
   },
   headerGradient: {
     paddingVertical: 20,
@@ -222,13 +201,19 @@ const styles = StyleSheet.create({
   },
   scrollContainer: {
     flexGrow: 1,
-    paddingBottom: 80,
-    padding: 16,
+    alignItems: 'center',
+    paddingBottom: 60,
+    // paddingHorizontal: 16,
   },
   weatherContainer: {
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 10,
     marginVertical: 10,
+    width: 0.93 * width,
+    elevation: 2,
+    paddingVertical: 5.
   },
   weatherInfoContainer: {
     flexDirection: 'row',
@@ -242,28 +227,24 @@ const styles = StyleSheet.create({
   },
   locationText: {
     fontSize: 20,
-    color: COLORS.primary,
-    fontWeight: 'bold',
+    color: '#000',
   },
   icon: {
-    marginRight: 8,
-    color: COLORS.primary,
+    marginRight: 5,
+    color: '#000',
   },
   temperatureText: {
-    color: COLORS.primary,
+    color: '#000',
     fontSize: 25,
-    fontWeight: 'bold',
-    marginVertical: 10,
+    marginVertical: 5,
   },
   weatherMainText: {
     fontSize: 22,
-    color: COLORS.primary,
-    fontWeight: 'bold',
+    color: '#000',
   },
   dataContainer: {
-    justifyContent: 'center',
     alignItems: 'center',
-    marginVertical: 10,
+    // marginVertical: 10,
   },
   row: {
     flexDirection: 'row',
@@ -271,35 +252,12 @@ const styles = StyleSheet.create({
     width: '100%',
     marginBottom: 15,
   },
-  card: {
-    width: width * 0.4,
-    backgroundColor: 'black',
-    borderRadius: 10,
-    padding: 16,
-    alignItems: 'center',
-    marginHorizontal: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  cardTitle: {
-    fontSize: 16,
-    color: 'white',
-    textAlign: 'center',
-  },
-  cardValue: {
-    fontSize: 26,
-    color: 'white',
-    fontWeight: 'bold',
-    marginTop: 10,
-  },
   latestQuality: {
     alignItems: 'center',
     justifyContent: 'center', 
-    marginVertical: 20,
-    backgroundColor: 'black',
+    marginTop: 10,
+    marginBottom: 20,
+    backgroundColor:'#000',
     borderRadius: 10,
     padding: 20, 
     marginHorizontal: 10, 
@@ -309,11 +267,49 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 4,
     fontSize: 18,
-    color: 'white'
+    color: 'white',
+    fontWeight: 'bold',
   },
   loader: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  filterContainer: {
+    flexDirection: 'row',
+    overflow: 'hidden',
+    backgroundColor: '#fff',
+    elevation: 3,
+    height: 50,
+    width: 0.93 * width,
+    borderBottomWidth: 1,
+    borderColor:'#e0e0e0',
+    borderTopStartRadius: 5,
+    borderTopEndRadius: 5,
+  },
+  filterSegment: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+  },
+  filterText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#555',
+  },
+  pageContainer: {
+    backgroundColor: '#fff',
+    width: 0.93 * width,
+    elevation: 3,
+    borderBottomStartRadius: 5,
+    borderBottomEndRadius: 5,
+  },
+  activeBorder: {
+    position: 'absolute',
+    bottom: 0,
+    height: 2,
+    width: '100%',
+    backgroundColor: '#555', 
   },
 });
