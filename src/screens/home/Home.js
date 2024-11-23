@@ -156,7 +156,7 @@ const Home = () => {
                 {sensorData.main_sensors.map((sensor, index) => (
                   <Text key={index}>
                     {sensor.value !== null && sensor.value !== undefined
-                      ? sensor.value.toFixed(2) 
+                      ? `${(sensor.value*100).toFixed(2)} cm` 
                       : 'N/A'}
                   </Text>
                 ))}
@@ -166,7 +166,7 @@ const Home = () => {
                 {sensorData.auxiliary_sensors.map((sensor, index) => (
                   <Text key={index}>
                     {sensor.value !== null && sensor.value !== undefined
-                      ? sensor.value.toFixed(2) 
+                      ? `${(sensor.value*100).toFixed(2)} cm` 
                       : 'N/A'}
                   </Text>
                 ))}
