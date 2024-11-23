@@ -22,7 +22,7 @@ const SplashScreen = () => {
     >
       <View style={styles.logoContainer}>
         <Image 
-          source={require('../../assets/image/logo.png')} // Ganti dengan logo aplikasi Anda
+          source={require('../../assets/image/logo.png')} 
           style={styles.logo}
           resizeMode="contain"
         />

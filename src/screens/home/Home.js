@@ -152,9 +152,25 @@ const Home = () => {
           </View>
           <View style={styles.pageContainer}>
             {filter === 'main' ? (
-              <MainPage data={sensorData.main_sensors} />
+              <View>
+                {sensorData.main_sensors.map((sensor, index) => (
+                  <Text key={index}>
+                    {sensor.value !== null && sensor.value !== undefined
+                      ? sensor.value.toFixed(2) 
+                      : 'N/A'}
+                  </Text>
+                ))}
+              </View>
             ) : (
-              <AuxPage data={sensorData.auxiliary_sensors} />
+              <View>
+                {sensorData.auxiliary_sensors.map((sensor, index) => (
+                  <Text key={index}>
+                    {sensor.value !== null && sensor.value !== undefined
+                      ? sensor.value.toFixed(2) 
+                      : 'N/A'}
+                  </Text>
+                ))}
+              </View>
             )}
           </View>
         </View>
@@ -244,6 +260,7 @@ const styles = StyleSheet.create({
   },
   dataContainer: {
     alignItems: 'center',
+    Color:'#e0e0e0',
     // marginVertical: 10,
   },
   row: {
@@ -300,8 +317,10 @@ const styles = StyleSheet.create({
   },
   pageContainer: {
     backgroundColor: '#fff',
+    borderColor:'#e0e0e0',
     width: 0.93 * width,
     elevation: 3,
+    borderBottomWidth: 1,
     borderBottomStartRadius: 5,
     borderBottomEndRadius: 5,
   },
