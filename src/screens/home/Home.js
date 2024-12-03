@@ -41,7 +41,7 @@ const Home = () => {
 
   useEffect(() => {
     if (uid) {
-      const ws = new WebSocket(`${WS_BASE_URL}/ws/${uid}`);
+      const ws = new WebSocket(`${WS_BASE_URL}/ws/${uid}?source=aplikasi`);
 
       ws.onopen = () => {
         console.log('Connected to WebSocket');
@@ -152,25 +152,9 @@ const Home = () => {
           </View>
           <View style={styles.pageContainer}>
             {filter === 'main' ? (
-              <View>
-                {sensorData.main_sensors.map((sensor, index) => (
-                  <Text key={index}>
-                    {sensor.value !== null && sensor.value !== undefined
-                      ? `${(sensor.value*100).toFixed(2)} cm` 
-                      : 'N/A'}
-                  </Text>
-                ))}
-              </View>
+              <MainPage data={sensorData.main_sensors} />
             ) : (
-              <View>
-                {sensorData.auxiliary_sensors.map((sensor, index) => (
-                  <Text key={index}>
-                    {sensor.value !== null && sensor.value !== undefined
-                      ? `${(sensor.value*100).toFixed(2)} cm` 
-                      : 'N/A'}
-                  </Text>
-                ))}
-              </View>
+              <AuxPage data={sensorData.auxiliary_sensors} />
             )}
           </View>
         </View>
@@ -260,8 +244,7 @@ const styles = StyleSheet.create({
   },
   dataContainer: {
     alignItems: 'center',
-    Color:'#e0e0e0',
-    // marginVertical: 10,
+    marginVertical: 15,
   },
   row: {
     flexDirection: 'row',
@@ -272,9 +255,9 @@ const styles = StyleSheet.create({
   latestQuality: {
     alignItems: 'center',
     justifyContent: 'center', 
-    marginTop: 10,
-    marginBottom: 20,
-    backgroundColor:'#000',
+    marginTop: 0,
+    marginBottom: 10,
+    backgroundColor:COLORS.gradientForm,
     borderRadius: 10,
     padding: 20, 
     marginHorizontal: 10, 
@@ -317,10 +300,8 @@ const styles = StyleSheet.create({
   },
   pageContainer: {
     backgroundColor: '#fff',
-    borderColor:'#e0e0e0',
     width: 0.93 * width,
     elevation: 3,
-    borderBottomWidth: 1,
     borderBottomStartRadius: 5,
     borderBottomEndRadius: 5,
   },

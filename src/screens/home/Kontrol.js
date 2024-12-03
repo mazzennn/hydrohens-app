@@ -3,7 +3,7 @@ import { View, StyleSheet, Alert, TouchableOpacity, Text, ActivityIndicator } fr
 import Icon from 'react-native-vector-icons/FontAwesome';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS } from '../../constants';
-import { fetchProtectedData, WS_BASE_URL, fetchSwitchStatus } from '../../../api';
+import { fetchProtectedData, WS_BASE_URL, fetchSwitchStatus, fetchServoData } from '../../../api';
 
 const Kontrol = () => {
   const [uid, setUid] = useState(null);
@@ -14,6 +14,7 @@ const Kontrol = () => {
   const reconnectAttemptsRef = useRef(0);
   const [loadingSwitch, setLoadingSwitch] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [servos, setServos] = useState([]);
 
   useEffect(() => {
     const getData = async () => {
@@ -34,8 +35,8 @@ const Kontrol = () => {
 
   useEffect(() => {
     if (uid) {
-      fetchSwitchStatus(uid)
-        .then((data) => setSwitchState(data))
+      fetchServoData(uid)
+        .then((data) => setServos(data.switches))
         .catch((error) => setError('Failed to fetch switch status'));
     }
   }, [uid]);
@@ -50,7 +51,7 @@ const Kontrol = () => {
         wsRef.current.close();
       }
 
-      const ws = new WebSocket(`${WS_BASE_URL}/ws/control/${uid}?source=aplikasi`);
+      const ws = new WebSocket(`${WS_BASE_URL}/ws/${uid}?source=aplikasi`);
       wsRef.current = ws;
 
       ws.onopen = () => {
@@ -96,26 +97,48 @@ const Kontrol = () => {
     };
   }, [uid]);
 
-  const handleSwitchChange = (switchName) => {
-    setLoadingSwitch(switchName);
 
-    setSwitchState((prevState) => {
-      const newState = { ...prevState, [switchName]: !prevState[switchName] };
+  const handleSwitchToggle = (servoId) => {
+    setLoadingSwitch(servoId); // Menunjukkan bahwa switch sedang diubah statusnya
+  
+    // Mengubah status servo di state
+    setServos((prevServos) => {
+      const updatedServos = prevServos.map((servo) => {
+        if (servo.id === servoId) {
+          return { ...servo, status: !servo.status }; // Toggle status
+        }
+        return servo;
+      });
+  
+      // Send update to WebSocket
       if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-        const message = { uid, ...newState };
+        const message = {
+          type: 'control',
+          uid,
+          switches: updatedServos.map((servo) => ({ id: servo.id, status: servo.status })),
+        };
         wsRef.current.send(JSON.stringify(message));
+        console.log('Message sent to WebSocket:', message);
       }
-      setTimeout(() => setLoadingSwitch(null), 3000);
-      return newState;
+  
+      // Kembalikan state yang telah diubah
+      console.log(updatedServos)
+      return updatedServos;
     });
-
+  
+    // Set loading selesai setelah beberapa saat (misalnya 3 detik)
+    setTimeout(() => setLoadingSwitch(null), 3000);
+  
+    // Berikan alert untuk menampilkan status terbaru
     Alert.alert(
       "Switch Updated",
-      `Saklar ${switchName.replace('switch', '')} sekarang ${!switchState[switchName] ? 'On' : 'Off'}`,
+      `Servo ${servoId} sekarang ${!servos.find(servo => servo.id === servoId)?.status ? 'On' : 'Off'}`,
       [{ text: "OK", onPress: () => console.log("Alert closed") }],
       { cancelable: false }
     );
   };
+  
+  
 
   return (
     <View style={styles.container}>
@@ -143,25 +166,17 @@ const Kontrol = () => {
       </View>
 
       <View style={styles.switchContainer}>
-        {['switch1', 'switch2', 'switch3', 'switch4', 'switch5', 'switch6'].map((switchName) => (
-          <View key={switchName} style={styles.buttonWrapper}>
-            <Icon name="tint" size={24} color="#000" />
-            <Text style={styles.switchLabel}>{`Saklar ${switchName.replace('switch', '')}`}</Text>
+        {servos.map((servo) => (
+          <View key={servo.id} style={styles.buttonWrapper}>
+            <Text style={styles.switchLabel}>{`Servo ${servo.id}`}</Text>
             <TouchableOpacity
-              style={[
-                styles.button,
-                switchState[switchName] ? styles.buttonOn : styles.buttonOff,
-                loadingSwitch === switchName && styles.buttonLoading
-              ]}
-              onPress={() => handleSwitchChange(switchName)}
-              disabled={!isSmartDrinkerAutomatic || loadingSwitch === switchName} 
+              style={[styles.button, styles.switchButton, servo.status ? styles.buttonOn : styles.buttonOff]}
+              onPress={() => handleSwitchToggle(servo.id)}
             >
-              {loadingSwitch === switchName ? (
+              {loadingSwitch === servo.id ? (
                 <ActivityIndicator size="small" color="#fff" />
               ) : (
-                <Text style={styles.switchStatus}>
-                  {switchState[switchName] ? 'On' : 'Off'}
-                </Text>
+                <Text style={styles.switchStatus}>{servo.status ? 'On' : 'Off'}</Text>
               )}
             </TouchableOpacity>
           </View>
