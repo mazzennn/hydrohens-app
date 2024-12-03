@@ -15,10 +15,11 @@ const AuxPage = ({ data }) => {
     const renderValveCard = ({ item }) => (
       <View style={styles.card}>
         <View style={styles.cardTitleContainer}>
-          <Text style={styles.cardTitle}>Tinggi Katup {item.id}</Text>
+        <Text style={styles.cardTitle}>Tinggi Katup {item.id.toString().toLowerCase()}</Text>
+
         </View>
         <Text style={styles.cardValue}>
-          {item.value !== null ? `${item.value}%` : '-'}
+        {item.value !== null ? `${parseFloat(item.value).toFixed(2)} cm` : '-'}
         </Text>
       </View>
     );
@@ -64,7 +65,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.gradientForm,
   },
   cardTitle: {
-    fontSize: 20,
+    fontSize: 16,
     color: '#fff',
     textAlign: 'center',
     fontWeight: 'bold',
@@ -77,7 +78,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   cardValue: {
-    fontSize: 60,
+    fontSize: 30,
     color: '#000',
     fontWeight: 'bold',
     margin: 5,
