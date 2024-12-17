@@ -3,7 +3,7 @@ import { View, StyleSheet, Alert, TouchableOpacity, Text, ActivityIndicator } fr
 import Icon from 'react-native-vector-icons/FontAwesome';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS } from '../../constants';
-import { fetchProtectedData, WS_BASE_URL, fetchSwitchStatus, fetchServoData } from '../../../api';
+import { fetchProtectedData, WS_BASE_URL, fetchSwitchStatus, fetchSelectorData } from '../../../api';
 
 const Kontrol = () => {
   const [uid, setUid] = useState(null);
@@ -33,49 +33,79 @@ const Kontrol = () => {
     getData();
   }, []);
 
+  // useEffect(() => {
+  //   if (uid) {
+  //     fetchSwitchStatus(uid)
+  //       .then((data) => setServos(data.switches))
+  //       .catch((error) => setError('Failed to fetch switch status'));
+  //   }
+  // }, [uid]);
+
+
   useEffect(() => {
     if (uid) {
-      fetchServoData(uid)
-        .then((data) => setServos(data.switches))
+      // Fetch Switch Status
+      fetchSwitchStatus(uid)
+        .then((data) => setServos(data.switches))  // Assuming data has "switches" key
         .catch((error) => setError('Failed to fetch switch status'));
+  
+      // Fetch Selector (Smart Drinker Mode)
+      fetchSelectorData(uid)
+        .then((data) => {
+          // Update the mode based on the selector received
+          setIsSmartDrinkerAutomatic(data.selector === 'automatic');
+        })
+        .catch((error) => setError('Failed to fetch selector data'));
     }
   }, [uid]);
 
   useEffect(() => {
     let isActive = true;
-
+  
     const connectWebSocket = () => {
       if (!uid) return;
-
+  
       if (wsRef.current) {
         wsRef.current.close();
       }
-
+  
       const ws = new WebSocket(`${WS_BASE_URL}/ws/${uid}?source=aplikasi`);
       wsRef.current = ws;
-
+  
       ws.onopen = () => {
         console.log('WebSocket connected');
       };
-
+  
       ws.onmessage = (event) => {
         console.log('Message received:', event.data);
         try {
           const receivedData = JSON.parse(event.data);
+  
           if (receivedData.data) {
+            // Update switchState directly with received data
             setSwitchState(receivedData.data);
+  
+            // Optionally, update servos state as well if needed (depends on how you want to sync)
+            setServos(receivedData.data);
           }
+
+          // Mengecek apakah data yang diterima memiliki key 'selector' dan memprosesnya
+          if (receivedData.selector !== undefined) {
+            // Update mode Smart Drinker berdasarkan data selector yang diterima
+            setIsSmartDrinkerAutomatic(receivedData.selector === 'automatic');
+          }
+  
           console.log('Processed data:', receivedData);
         } catch (error) {
           console.error('Failed to parse message:', error);
           console.log('Received non-JSON message:', event.data);
         }
       };
-
+  
       ws.onerror = (error) => {
         console.error('WebSocket error:', error);
       };
-
+  
       ws.onclose = (event) => {
         console.log('WebSocket closed, reconnecting...', event.reason);
         if (isActive) {
@@ -83,11 +113,11 @@ const Kontrol = () => {
         }
       };
     };
-
+  
     if (uid) {
       connectWebSocket();
     }
-
+  
     return () => {
       isActive = false;
       if (wsRef.current) {
@@ -96,8 +126,7 @@ const Kontrol = () => {
       }
     };
   }, [uid]);
-
-
+  
   const handleSwitchToggle = (servoId) => {
     setLoadingSwitch(servoId); // Menunjukkan bahwa switch sedang diubah statusnya
   
@@ -122,7 +151,7 @@ const Kontrol = () => {
       }
   
       // Kembalikan state yang telah diubah
-      console.log(updatedServos)
+      console.log(updatedServos);
       return updatedServos;
     });
   
@@ -130,15 +159,15 @@ const Kontrol = () => {
     setTimeout(() => setLoadingSwitch(null), 3000);
   
     // Berikan alert untuk menampilkan status terbaru
-    Alert.alert(
-      "Switch Updated",
-      `Servo ${servoId} sekarang ${!servos.find(servo => servo.id === servoId)?.status ? 'On' : 'Off'}`,
-      [{ text: "OK", onPress: () => console.log("Alert closed") }],
-      { cancelable: false }
-    );
+    // Alert.alert(
+    //   "Switch Updated",
+    //   `Servo ${servoId} sekarang ${!servos.find(servo => servo.id === servoId)?.status ? 'On' : 'Off'}`,
+    //   [{ text: "OK", onPress: () => console.log("Alert closed") }],
+    //   { cancelable: false }
+    // );
   };
   
-  
+
 
   return (
     <View style={styles.container}>
@@ -152,15 +181,18 @@ const Kontrol = () => {
         </View>
       </LinearGradient>
 
-      {/* Toggle Button for Smart Drinker Mode */}
       <View style={styles.modeToggleContainer}>
         <Text style={styles.modeLabel}>Mode Smart Drinker: </Text>
         <TouchableOpacity
-          style={[styles.modeToggleButton, isSmartDrinkerAutomatic ? styles.automaticMode : styles.manualMode]}
-          onPress={() => setIsSmartDrinkerAutomatic(!isSmartDrinkerAutomatic)}
+          style={[
+            styles.modeToggleButton,
+            isSmartDrinkerAutomatic ? styles.automaticMode : styles.manualMode
+          ]}
+          onPress={() => {}}
+          disabled={true} // Button is disabled, cannot be pressed
         >
           <Text style={styles.modeToggleText}>
-            {isSmartDrinkerAutomatic ? 'Manual' : 'Otomatis'}
+            {isSmartDrinkerAutomatic ? 'Otomatis' : 'Manual'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -170,9 +202,14 @@ const Kontrol = () => {
           <View key={servo.id} style={styles.buttonWrapper}>
             <Text style={styles.switchLabel}>{`Servo ${servo.id}`}</Text>
             <TouchableOpacity
-              style={[styles.button, styles.switchButton, servo.status ? styles.buttonOn : styles.buttonOff]}
-              onPress={() => handleSwitchToggle(servo.id)}
-            >
+            style={[styles.button, styles.switchButton, servo.status ? styles.buttonOn : styles.buttonOff]}
+            onPress={() => {
+              if (!isSmartDrinkerAutomatic) { // Only allow pressing in manual mode
+                handleSwitchToggle(servo.id);
+              }
+            }}
+            disabled={isSmartDrinkerAutomatic} // Disable the button in automatic mode
+          >
               {loadingSwitch === servo.id ? (
                 <ActivityIndicator size="small" color="#fff" />
               ) : (
@@ -285,6 +322,39 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 24,
     fontWeight: 'bold',
+  },
+  modeToggleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',       // Mengatur elemen agar terpusat secara horizontal
+    marginVertical: 10,
+  },
+  modeLabel: {
+    fontSize: 20,
+    marginRight: 10,
+    fontWeight: 'bold',
+  },
+  modeToggleButton: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  automaticMode: {
+    backgroundColor: '#28a745', // Green for automatic mode
+    borderColor: '#218838',
+    borderWidth: 1,
+  },
+  manualMode: {
+    backgroundColor: '#ffc107', // Yellow/Orange for manual mode
+    borderColor: '#e0a800',
+    borderWidth: 1,
+  },
+  modeToggleText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 20,
   },
 });
 

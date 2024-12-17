@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet, SafeAreaView, ScrollView, Dimensions, Animated, Pressable } from 'react-native';
+import { View, Text, ActivityIndicator, StyleSheet, SafeAreaView, ScrollView, Dimensions, Animated, Pressable, RefreshControl } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { COLORS } from '../../constants'; // Pastikan ini adalah jalur yang benar
 import { fetchProtectedData, WS_BASE_URL } from '../../../api'; 
@@ -145,7 +145,7 @@ const Home = () => {
                 style={styles.filterSegment}
                 onPress={() => setFilter(type)}
               >
-                <Text style={styles.filterText}>{type === 'main' ? 'Sensor Utama' : 'Sensor Katup'}</Text>
+                <Text style={styles.filterText}>{type === 'main' ? 'Kualitas Air' : 'Tempat Minum'}</Text>
                 {filter === type && <View style={styles.activeBorder} />}
               </Pressable>
             ))}
