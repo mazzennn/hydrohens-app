@@ -5,7 +5,7 @@ import { COLORS } from '../../constants';
 const { width } = Dimensions.get('window');
 
 const MainPage = ({ data }) => {
-  const { pH, TDS, turbidity, temperature, flow_sensor, water_volume } = data || {};
+  const { pH, TDS, turbidity, temperature, flow_sensor, Volume } = data || {};
 
   return (
 <View style={styles.container}>
@@ -60,7 +60,7 @@ const MainPage = ({ data }) => {
           <Text style={styles.cardTitle}>Volume</Text>
         </View>
         <Text style={styles.cardValue}>
-          {water_volume == null ? '-' : `${parseFloat(water_volume).toFixed(2)}`}
+          {Volume == null ? '-' : `${parseFloat(Volume).toFixed(2)} L`}
         </Text>
       </View>
     </View>

@@ -52,3 +52,35 @@ Now that you have successfully run the app, let's modify it.
    For **iOS**: Hit <kbd>Cmd ⌘</kbd> + <kbd>R</kbd> in your iOS Simulator to reload the app and see your changes!
 
 ## Congratulations! :tada:
+
+## Cara Menjalankan Frontend tanpa USB
+
+### Step 1: Check Device
+
+```bash
+adb devices
+```
+
+### Step 2: Enable Wi-Fi Debugging
+
+```bash
+adb tcpip 5555
+```
+
+### Step 3: Temukan IP Address Perangkat
+
+```bash
+Settings > About Phone > Status.
+```
+
+### Step 4: Hubungkan ke Perangkat Melalui Wi-Fi
+
+```bash
+adb connect 192.168.1.2:5555
+```
+
+### Step 5: Jalankan Aplikasi React Native
+
+```bash
+npx react-native run-android
+```

@@ -15,12 +15,15 @@ const AuxPage = ({ data }) => {
     const renderValveCard = ({ item }) => (
       <View style={styles.card}>
         <View style={styles.cardTitleContainer}>
-        <Text style={styles.cardTitle}>Tinggi Katup {item.id.toString().toLowerCase()}</Text>
+        <Text style={styles.cardTitle}>Ketersediaan {item.id.toString().toLowerCase()}</Text>
 
         </View>
         <Text style={styles.cardValue}>
-        {item.value !== null ? `${parseFloat(item.value).toFixed(2)} cm` : '-'}
+          {item.value !== null
+            ? `${(((10 - parseFloat(item.value)) / (4)) * 100).toFixed(2)}%`
+            : '-'}
         </Text>
+
       </View>
     );
     
