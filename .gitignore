@@ -72,3 +72,22 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Python backend
+#
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Rahasia / environment
+#
+.env
+.env.*
+!.env.example
+
+# Arsip
+*.zip
+*.log
